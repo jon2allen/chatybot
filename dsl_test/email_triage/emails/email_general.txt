@@ -1,0 +1,11 @@
+From: alex.chen@example.org
+To: support@company.com
+Subject: Question about dark mode and keyboard shortcuts
+
+Hi there,
+
+Love the latest release! Quick question: is there a keyboard shortcut to toggle dark mode,
+or a way to export my preferences to another laptop?
+
+Cheers,
+Alex

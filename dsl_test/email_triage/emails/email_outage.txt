@@ -1,0 +1,11 @@
+From: ops-alerts@acme-corp.com
+To: support@company.com
+Subject: URGENT: Production API returning 502 Bad Gateway
+
+Hi team,
+
+Our checkout API in us-east-1 started returning 502 Bad Gateway errors 10 minutes ago.
+Customer orders are failing and revenue is impacted. Please escalate to on-call SRE immediately.
+
+Thanks,
+Marcus

@@ -1,0 +1,12 @@
+From: ap@globex.io
+To: billing@company.com
+Subject: Invoice #INV-2026-4419 Duplicate Charge
+
+Hello,
+
+We noticed that invoice #INV-2026-4419 for $4,250.00 was charged twice on our corporate card
+this morning. Could you please issue a refund for the duplicate charge and send an updated receipt?
+
+Best regards,
+Elena Rostova
+Accounts Payable, Globex

@@ -1,0 +1,39 @@
+# Email Triage Workflow 2: Jev Noul + Score + Nested Block If + Mistral_1
+# Demonstrates:
+#   - /decide noul (binary check) and /decide score (1-5 numeric scale) with openrouter_jev
+#   - Nested block if / elseif / else / endif
+#   - Numeric comparison ($urgency >= 4) and string modifiers (${is_financial:trim:lower})
+
+/model mistral_1
+
+set emails[] = ["dsl_test/email_triage/emails/email_outage.txt", "dsl_test/email_triage/emails/email_billing.txt", "dsl_test/email_triage/emails/email_phishing.txt", "dsl_test/email_triage/emails/email_general.txt"]
+
+foreach email_file in emails
+    /echo ============================================================
+    /echo Inspecting: ${email_file}
+    /filebank1 ${email_file}
+    set email_body = "${filebank1}"
+
+    /decide "$email_body" noul "Does this email mention money, invoices, refunds, or wire transfers?" model=openrouter_jev var=is_financial
+    /decide "$email_body" score "Rate the operational or security urgency from 1 (low) to 5 (critical)" scale="1:5" model=openrouter_jev var=urgency
+
+    /echo "Financial: ${is_financial:trim:upper} | Urgency: ${urgency}/5"
+
+    if "${is_financial:trim:lower}" == "yes" then
+        if $urgency >= 4 then
+            /echo [HIGH-RISK FINANCIAL] Flagging for fraud/finance review before any action.
+            Summarize the financial risk in this email in 2 bullet points: ${email_body}
+            /echo [Risk Summary]: ${LAST_RESPONSE}
+        else
+            /echo [STANDARD BILLING] Creating normal billing ticket (urgency ${urgency}/5).
+        endif
+    else
+        if $urgency >= 4 then
+            /echo [CRITICAL OPS] Immediate incident escalation required (urgency ${urgency}/5).
+            Write a 1-line PagerDuty alert title for this email: ${email_body}
+            /echo [Alert Title]: ${LAST_RESPONSE}
+        else
+            /echo [NORMAL] Standard queue (urgency ${urgency}/5).
+        endif
+    endif
+endfor

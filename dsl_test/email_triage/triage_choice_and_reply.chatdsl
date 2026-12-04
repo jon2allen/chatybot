@@ -1,0 +1,35 @@
+# Email Triage Workflow 1: Jev Multi-Class Routing + Mistral_1 Drafting
+# Demonstrates:
+#   - /decide choice with openrouter_jev
+#   - Block if / elseif / else / endif
+#   - String modifiers (category:trim:lower, ${email_file:upper})
+#   - /model mistral_1 for tailored responses
+
+/model mistral_1
+
+set emails[] = ["dsl_test/email_triage/emails/email_outage.txt", "dsl_test/email_triage/emails/email_billing.txt", "dsl_test/email_triage/emails/email_phishing.txt", "dsl_test/email_triage/emails/email_general.txt"]
+
+foreach email_file in emails
+    /echo ============================================================
+    /echo Processing: ${email_file}
+    /filebank1 ${email_file}
+    set email_body = "${filebank1}"
+
+    /decide "$email_body" choice "Classify this incoming email" options="urgent:Production outage or critical incident,billing:Invoice or refund request,phishing:Suspicious wire transfer or impersonation scam,general:Routine product question" model=openrouter_jev var=category
+
+    /echo "Jev classification: ${category:trim:upper}"
+
+    if category:trim:lower == "phishing" then
+        /echo [SECURITY] Quarantining suspected phishing email (${email_file}). No reply drafted.
+    elseif category:trim:lower == "urgent" then
+        /echo [ESCALATION] Paging on-call SRE and drafting acknowledgment with mistral_1...
+        Draft a concise, calm 3-sentence incident acknowledgment reply for this urgent outage email: ${email_body}
+        /echo [Draft Reply]: ${LAST_RESPONSE}
+    elseif category:trim:lower == "billing" then
+        /echo [BILLING] Routing to Accounts Receivable and drafting refund confirmation with mistral_1...
+        Draft a polite 3-sentence billing support reply confirming we are investigating the duplicate charge: ${email_body}
+        /echo [Draft Reply]: ${LAST_RESPONSE}
+    else
+        /echo [GENERAL] Queuing low-priority ticket for standard support queue.
+    endif
+endfor
