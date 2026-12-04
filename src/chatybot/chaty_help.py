@@ -11,6 +11,18 @@ Provides structured help for commands with:
 from dataclasses import dataclass, field
 from typing import Any
 
+# Flow-control keywords are language constructs rather than commands, but
+# '/help if' and '/help endif' are reasonable things to type. They route to the
+# control-flow topic page. Keywords that already have a page of their own
+# (foreach, local, defproc) keep it, since a specific page beats an overview --
+# see get_help_text.
+FLOW_CONTROL_TOPIC = "control-flow"
+FLOW_CONTROL_KEYWORDS = frozenset({
+    "if", "elseif", "elif", "else", "endif",
+    "foreach", "endfor", "defproc", "endproc",
+    "set", "local", "wait", "break",
+})
+
 
 @dataclass
 class CommandHelp:
@@ -948,6 +960,39 @@ class HelpSystem:
             see_also=["endfor", "set"]
         ))
 
+        # Topic page for ChatDSL flow control. '/help if' is a reasonable thing
+        # to type even though 'if' is a construct and not a command, so the
+        # flow-control keywords route here (see FLOW_CONTROL_KEYWORDS).
+        self.register_command(CommandHelp(
+            name="control-flow",
+            category="scripting",
+            short_desc="How script flow control works: if, foreach, defproc",
+            usage="if <condition> then\n  <commands>\nelseif <condition> then\n  <commands>\nelse\n  <commands>\nendif",
+            long_desc=(
+                "Scripts run one line at a time, top to bottom. A line starting with '/' is a command. "
+                "A line starting with a script keyword is flow control. Anything else is prompt text "
+                "sent to the model.\n\n"
+                "Conditionals: 'if $n > 3 then' opens a block that 'endif' closes, with 'elseif' and "
+                "'else' in between. A one-line form puts the command after 'then': "
+                "'if $n > 3 then /echo big else /echo small'. 'then' is required, 'elseif' must open a "
+                "block, and a condition must name a script variable -- a line that does not is treated "
+                "as prompt text.\n\n"
+                "Loops: 'foreach item in items' ... 'endfor'. The iterable is an array variable, "
+                "range(1:10), or lines($text). 'break' leaves the loop.\n\n"
+                "Procedures: 'defproc name(a, b)' ... 'endproc', called with /proc name. 'local' "
+                "restores a variable when the procedure exits; 'set' changes it permanently. "
+                "'wait N' pauses for N seconds.\n\n"
+                "Full reference: /docs chatdsl_control_flow.md"
+            ),
+            examples=[
+                "if $score >= 8 then\n  /echo strong\nelse\n  /echo weak\nendif",
+                "if $mode == fast then /echo quick else /echo careful",
+                "foreach line in lines(${file_buffer})\n  /echo ${line}\nendfor",
+                "defproc greet(name)\n  /echo Hello ${name}\nendproc",
+            ],
+            see_also=["foreach", "defproc", "local", "/script"]
+        ))
+
         self.register_command(CommandHelp(
             name="/decide",
             category="decision",
@@ -1360,6 +1405,15 @@ class HelpSystem:
         # language, not the registry's. Filtering on the rewritten form made
         # every bare keyword miss, because no command name contains "/history".
         raw_query = query or ""
+
+        # Flow-control keywords are constructs, not commands, so the registry
+        # has nothing to look up for '/help if'. Route them to the control-flow
+        # topic page instead -- unless the keyword already has a dedicated page
+        # of its own (foreach, local, defproc do), which is more specific and
+        # therefore wins.
+        keyword = raw_query.strip().lower().lstrip("/")
+        if keyword in FLOW_CONTROL_KEYWORDS and self.get_command(keyword) is None:
+            query = FLOW_CONTROL_TOPIC
 
         if query is not None:
             norm = query.lower()

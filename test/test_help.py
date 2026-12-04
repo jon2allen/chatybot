@@ -3,6 +3,7 @@ Unit tests for ChatyBot help system updates (procedures and foreach loops).
 """
 
 from chatybot.chaty_help import get_help_system
+from chatybot.doc_utils import get_doc_path
 from chatybot.localization import LocalizationManager
 
 
@@ -84,3 +85,35 @@ def test_help_no_match_message_shows_typed_query():
     help_text = get_help_system().get_help_text("zzzznope", i18n=LocalizationManager("en"))
     assert "zzzznope" in help_text
     assert "/zzzznope" not in help_text
+
+
+def test_help_flow_control_keywords_route_to_topic_page():
+    """'/help if' is a reasonable thing to type even though if is not a command."""
+    help_sys = get_help_system()
+    i18n = LocalizationManager("en")
+
+    for keyword in ("if", "elseif", "elif", "else", "endif", "endfor", "set", "wait", "break"):
+        help_text = help_sys.get_help_text(keyword, i18n=i18n)
+        assert "control-flow" in help_text, f"/help {keyword} did not reach the topic page"
+        assert "/docs chatdsl_control_flow.md" in help_text
+
+    # Slash-prefixed form and the topic name itself reach the same page
+    assert "control-flow" in help_sys.get_help_text("/if", i18n=i18n)
+    assert "/docs chatdsl_control_flow.md" in help_sys.get_help_text("control-flow", i18n=i18n)
+
+
+def test_help_flow_control_keeps_specific_pages():
+    """A keyword with its own page keeps it; the topic page must not shadow it."""
+    help_sys = get_help_system()
+    i18n = LocalizationManager("en")
+
+    assert "foreach <item_var>" in help_sys.get_help_text("foreach", i18n=i18n)
+    assert "local <name>" in help_sys.get_help_text("local", i18n=i18n)
+    assert "defproc <name>" in help_sys.get_help_text("defproc", i18n=i18n)
+
+
+def test_control_flow_doc_is_shipped_and_resolvable():
+    """The page /help points at must be one '/docs' can actually open."""
+    path = get_doc_path("chatdsl_control_flow.md")
+    assert path.exists(), "control-flow doc missing from the packaged doc dir"
+    assert "endif" in path.read_text(encoding="utf-8")
