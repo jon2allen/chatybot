@@ -2,8 +2,8 @@
 Unit tests for ChatyBot help system updates (procedures and foreach loops).
 """
 
-import pytest
 from chatybot.chaty_help import get_help_system
+from chatybot.localization import LocalizationManager
 
 
 def test_help_proc_and_defproc():
@@ -37,3 +37,50 @@ def test_help_foreach_and_generators():
 
     lines_matches = help_sys.filter_commands("lines")
     assert any(cmd.name == "foreach" for cmd in lines_matches)
+
+
+def test_help_keyword_search_uses_production_path():
+    """Bare-keyword /help must resolve on the path the REPL actually uses.
+
+    chatybot_app always passes self.i18n, which rewrites the query into
+    slash-prefixed canonical form before lookup. The keyword filter used to
+    receive that rewritten string, so no bare keyword ever matched and
+    '/help history' returned "No commands found".
+    """
+    help_sys = get_help_system()
+    i18n = LocalizationManager("en")
+
+    history_help = help_sys.get_help_text("history", i18n=i18n)
+    assert "No commands found" not in history_help
+    assert "/reasoning_history" in history_help
+
+    security_help = help_sys.get_help_text("security", i18n=i18n)
+    assert "No commands found" not in security_help
+    assert "/script" in security_help
+
+
+def test_help_keyword_search_works_in_non_english_locale():
+    """Keyword filtering must not depend on the locale being English.
+
+    Command names render through the locale's aliases, so this asserts the
+    shape of the answer (a listing, not a single miss line) rather than any
+    English command name.
+    """
+    help_text = get_help_system().get_help_text("history", i18n=LocalizationManager("zh"))
+    assert "未找到" not in help_text
+    assert len(help_text.strip().splitlines()) > 1
+
+
+def test_help_i18n_none_matches_english_catalog():
+    """Omitting i18n is normalized, so both calls must take the same path."""
+    help_sys = get_help_system()
+    assert help_sys.get_help_text("if").strip() == help_sys.get_help_text(
+        "if", i18n=LocalizationManager("en")
+    ).strip()
+
+
+def test_help_no_match_message_shows_typed_query():
+    """The miss message echoes the user's input, not the slash-rewritten form."""
+    help_text = get_help_system().get_help_text("zzzznope", i18n=LocalizationManager("en"))
+    assert "zzzznope" in help_text
+    assert "/zzzznope" not in help_text

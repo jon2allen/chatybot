@@ -1344,7 +1344,24 @@ class HelpSystem:
          Returns:
              Formatted help text
         """
-        if query is not None and i18n is not None:
+        # i18n=None is not a "no localization" mode -- it is normalized to the
+        # shared English catalog so that there is exactly one code path.
+        # Previously the None case skipped alias resolution and localized
+        # output entirely, which meant tests (and the __main__ demo at the
+        # bottom of this module) exercised a branch the interactive REPL can
+        # never reach: chatybot_app always passes self.i18n. Keyword-search
+        # bugs hid in that gap, passing in the suite and failing in the app.
+        if i18n is None:
+            i18n = _default_i18n()
+
+        # Remember what the user actually typed. `query` is rewritten below
+        # into slash-prefixed canonical form for registry lookup, but keyword
+        # filtering and the "no commands found" message must speak the user's
+        # language, not the registry's. Filtering on the rewritten form made
+        # every bare keyword miss, because no command name contains "/history".
+        raw_query = query or ""
+
+        if query is not None:
             norm = query.lower()
             if not norm.startswith("/"):
                 alias_with_slash = i18n.resolve_command("/" + norm)
@@ -1366,20 +1383,20 @@ class HelpSystem:
             if cmd:
                 return self.format_command_detail(cmd, i18n=i18n)
             else:
-                filtered = self.filter_commands(query)
+                filtered = self.filter_commands(raw_query)
                 if not filtered:
                     msg = "No commands found matching '{query}'. Try /help for all commands."
                     if i18n:
                         msg = i18n.get_help_string("headers", "no_commands", msg)
-                    return msg.format(query=query)
+                    return msg.format(query=raw_query)
                 return self.format_command_list(filtered, i18n=i18n)
         
-        filtered = self.filter_commands(query)
+        filtered = self.filter_commands(raw_query)
         if not filtered:
             msg = "No commands found matching '{query}'. Try /help for all commands."
             if i18n:
                 msg = i18n.get_help_string("headers", "no_commands", msg)
-            return msg.format(query=query)
+            return msg.format(query=raw_query)
         
         return self.format_command_list(filtered, i18n=i18n)
 
@@ -1400,6 +1417,24 @@ def reset_help_system() -> None:
     """Reset the global help system instance."""
     global _help_system
     _help_system = HelpSystem()
+
+
+# Shared English manager used when get_help_text is called without an i18n.
+# Built once and cached because LocalizationManager._load_catalog re-reads and
+# re-parses translations.json (~308 KB, ~1.1 ms) on every construction, and
+# /help is answered on a keystroke. The import is lazy so this module keeps its
+# stdlib-only import surface.
+_i18n_en = None
+
+
+def _default_i18n() -> Any:
+    """Return the cached English manager used for i18n=None calls."""
+    global _i18n_en
+    if _i18n_en is None:
+        from .localization import LocalizationManager
+
+        _i18n_en = LocalizationManager("en")
+    return _i18n_en
 
 
 if __name__ == "__main__":
