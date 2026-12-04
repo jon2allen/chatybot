@@ -8264,6 +8264,11 @@ def run():
         help="Completely disable security policy evaluation (reverts to unconstrained tool execution)"
     )
     parser.add_argument(
+        "--setup",
+        action="store_true",
+        help="Provision a fresh install: seed config and profiles, configure API keys, optional security policy"
+    )
+    parser.add_argument(
         "--setup-keys",
         action="store_true",
         help="Launch interactive wizard to configure and save API keys"
@@ -8307,6 +8312,15 @@ def run():
     if current_depth > 0 and (args.security or args.dev):
         parent_pid = os.environ.get("CHATYBOT_PARENT_PID", "unknown")
         print(f"[Security Debug] Chatybot sub-process active (depth={current_depth}, parent_pid={parent_pid})")
+
+    if args.setup:
+        from .setup_wizard import main as setup_wizard_main
+        setup_argv = list(_unknown)
+        if args.config:
+            setup_argv += ["--config", args.config]
+        if args.auto_approve:
+            setup_argv.append("--yes")
+        sys.exit(setup_wizard_main(setup_argv))
 
     if args.setup_keys:
         from .setup_keys import main as setup_keys_main
