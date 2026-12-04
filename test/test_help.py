@@ -112,6 +112,37 @@ def test_help_flow_control_keeps_specific_pages():
     assert "defproc <name>" in help_sys.get_help_text("defproc", i18n=i18n)
 
 
+def test_help_localized_flow_control_keywords_resolve():
+    """Localized keywords must reach the same pages as their English originals.
+
+    A zh user types '/help 如果', not '/help if'. The keyword catalog maps it,
+    but resolve_command only knows the aliases catalog, so this exercises the
+    reverse-alias path that merges the two.
+    """
+    help_sys = get_help_system()
+
+    for locale, localized in (
+        ("es", "si"),
+        ("fr", "si"),
+        ("zh", "如果"),
+        ("it", "se"),
+        ("ar", "اذا"),
+    ):
+        help_text = help_sys.get_help_text(localized, i18n=LocalizationManager(locale))
+        assert "control-flow" in help_text, f"{locale}: /help {localized} missed the topic page"
+
+    # The same resolution must find a construct's own page when it has one
+    for locale, localized in (
+        ("zh", "循环"),
+        ("es", "paracada"),
+        ("fr", "pourchaque"),
+        ("it", "perogni"),
+        ("ar", "لكل"),
+    ):
+        help_text = help_sys.get_help_text(localized, i18n=LocalizationManager(locale))
+        assert "foreach <item_var>" in help_text, f"{locale}: /help {localized} missed the foreach page"
+
+
 def test_control_flow_doc_is_shipped_and_resolvable():
     """The page /help points at must be one '/docs' can actually open."""
     path = get_doc_path("chatdsl_control_flow.md")

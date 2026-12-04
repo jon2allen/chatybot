@@ -1411,9 +1411,21 @@ class HelpSystem:
         # topic page instead -- unless the keyword already has a dedicated page
         # of its own (foreach, local, defproc do), which is more specific and
         # therefore wins.
-        keyword = raw_query.strip().lower().lstrip("/")
-        if keyword in FLOW_CONTROL_KEYWORDS and self.get_command(keyword) is None:
-            query = FLOW_CONTROL_TOPIC
+        keyword = raw_query.strip().lstrip("/").lower()
+        if keyword and keyword not in FLOW_CONTROL_KEYWORDS:
+            # A localized keyword has to resolve too: a zh user types
+            # '/help 如果'. resolve_command only knows the aliases catalog, so
+            # ask the reverse map, which merges keywords with aliases across
+            # every locale (如果 -> if, si -> if, 循环 -> foreach).
+            canonical = i18n.get_reverse_aliases().get(keyword)
+            if canonical:
+                keyword = canonical.lstrip("/").lower()
+
+        if keyword in FLOW_CONTROL_KEYWORDS:
+            # Use the construct's own page when it has one, otherwise the topic
+            # page. Pointing query at the canonical English keyword is what lets
+            # '/help 循环' find the 'foreach' entry instead of matching nothing.
+            query = keyword if self.get_command(keyword) else FLOW_CONTROL_TOPIC
 
         if query is not None:
             norm = query.lower()
