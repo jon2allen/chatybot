@@ -2,6 +2,29 @@
 
 All notable changes, release milestones, and version history for **Chatybot** are documented in this file.
 
+December 4th, 2026 (v0.9.3)
+---------------------------
+- **`/help` Coverage for Script Constructs & Keyword Search Fixes**:
+  - Fixed `/help <keyword>` returning "No commands found" for most keywords. `get_help_text` rewrote a bare query into slash-prefixed canonical form and then passed that rewritten string to the keyword filter, so no command name could match. `/help history`, `/help security` and `/help if` were all dead, while `/help set` appeared to work only because `/setvar` contains `/set`.
+  - The "no commands found" message now echoes the query as typed instead of a slash-rewritten variant.
+  - Normalized `i18n=None` in `get_help_text` to a cached English `LocalizationManager`, removing a code path that tests exercised but the interactive REPL could never reach.
+  - Added a `control-flow` help topic for `/help if`, `/help elseif`, `/help elif`, `/help else`, `/help endif`, `/help endfor`, `/help set`, `/help wait` and `/help break`. It explains, in plain terms, how a script line is read (command vs construct vs prompt), block and one-line conditionals, the required `then`, loops, procedures, `set` vs `local`, and `wait`/`break`. `foreach`, `local` and `defproc` keep their own detailed pages rather than being shadowed by the overview.
+  - Added `doc/chatdsl_control_flow.md`, a short standalone guide the topic page points to via `/docs chatdsl_control_flow.md`, and translated the topic page into es, fr, zh, it and ar.
+  - Localized script keywords now resolve in help: `/help 如果` (zh), `si` (es/fr), `se` (it) and `اذا` (ar) reach the topic page, and `/help 循环` reaches the `foreach` page. `resolve_command` consulted only the aliases catalog, which left the keyword catalog invisible to help; the reverse-alias map now merges both.
+  - Bumped version to 0.9.3 across `pyproject.toml`, `src/chatybot/__init__.py`, and `chatybot_app.py`.
+
+November 25th, 2026
+-------------------
+- **Block Conditionals, Numeric Comparisons & String Modifiers (`if_update`)**:
+  - Added multi-line block `if ... then` / `elseif` (`elif`) / `else` / `endif` with arbitrary nesting, optional `:`, and `if_block` AST parsing in `chatdsl_parse.py`.
+  - Added numeric comparison operators (`>=`, `<=`, `>`, `<`) in `if` conditions and treated unset variables as empty (`""`).
+  - Added inline string modifiers (`${var:mod}`, `${arr[idx]:mod}`, and bare `var:mod` / `$var:mod` in conditions) via `src/chatybot/tools/str_utils.py`: `lower`, `upper`, Unicode `title`, `capitalize`, `trim`/`strip`, `ltrim`/`lstrip`, `rtrim`/`rstrip`, `len`/`length`, and `slice:start:end`/`sub:start:end` (including negative and open-ended bounds).
+  - Implemented strict fail-fast `StringModifierError` on unknown modifiers or invalid slice bounds, aborting `set`/`local`/script execution immediately.
+  - Added shared construct-vs-prompt line classifier (`src/chatybot/chatdsl_if.py`) used by both runtime (`chatybot_app.py`) and standalone parser (`chatdsl_parse.py`).
+  - Optimized `BufferManager.replace_placeholders` with a delimiter fast-path (~100x faster on plain text) and top-level `str_utils` imports in `chatybot_app.py`.
+  - Fixed `/batch` provider config error surfacing, `ValueError` handling in `cmd_batch`, and cached `empty_results` reuse in `_sc_results`.
+  - Added email triage sample scripts (`dsl_test/email_triage/`) and Cookbook Recipe 14.14.
+
 November 6th, 2026
 ------------------
 - **Multimodal & Provider Batch Enhancements (`/batch`)**:
