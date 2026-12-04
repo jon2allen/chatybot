@@ -149,13 +149,13 @@ User Input → Command Parser → State Management → Chat Completion
 ## Testing
 
 ### Test Coverage
-- ✅ Command parsing and validation
-- ✅ State management
-- ✅ Integration with reasoning mode
-- ✅ Model detection
-- ✅ System prompt modification
-- ✅ User prompt prefixing
-- ✅ Error handling
+- Command parsing and validation
+- State management
+- Integration with reasoning mode
+- Model detection
+- System prompt modification
+- User prompt prefixing
+- Error handling
 
 ### Test Files
 - `test_thoughtstyle.py` - Basic functionality

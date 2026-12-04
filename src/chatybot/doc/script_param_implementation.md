@@ -135,11 +135,11 @@ await self.execute_script(actual_script_path)
 ### Test Results
 
 All test cases pass successfully:
-- ✅ Parameter extraction works correctly
-- ✅ Variable setting works correctly  
-- ✅ Variable access within scripts works
-- ✅ Backward compatibility maintained
-- ✅ Error handling for malformed commands
+- Parameter extraction works correctly
+- Variable setting works correctly
+- Variable access within scripts works
+- Backward compatibility maintained
+- Error handling for malformed commands
 
 ## Backward Compatibility
 

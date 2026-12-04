@@ -494,12 +494,12 @@ ${text}
 ### When Variables Are Expanded
 
 Variables (`${name}`) are expanded in:
-- ✅ Command arguments
-- ✅ File paths
-- ✅ Prompt text
-- ✅ Multiline blocks
-- ✅ Set command values
-- ❌ Inside single/double quotes in set values (quotes are stripped, then value is stored literally)
+- Command arguments
+- File paths
+- Prompt text
+- Multiline blocks
+- Set command values
+- Inside single/double quotes in set values (quotes are stripped, then value is stored literally)
 
 ### Nested Variables
 
@@ -515,10 +515,10 @@ set filename = "${base}/article.txt"
 - **Workaround**: Use variable concatenation
 
 ```dsl
-# ❌ Not allowed:
+# Not allowed:
 # set path = "C:\users\file.txt"
 
-# ✅ Use instead:
+# Use instead:
 set drive = "C:"
 set folder = "users"
 set file = "file.txt"
@@ -693,8 +693,8 @@ Provide a detailed comparison.
 
 | Convention | Example | Notes |
 |------------|---------|-------|
-| snake_case | `article_num`, `model_name` | ✅ Preferred |
-| camelCase | `articleNum`, `modelName` | ⚠️ Works but less common |
+| snake_case | `article_num`, `model_name` | Preferred |
+| camelCase | `articleNum`, `modelName` | Works but less common |
 | UPPER_CASE | `ARTICLE_NUM` | For constants |
 | Single letter | `x`, `y`, `z` | For script parameters only |
 

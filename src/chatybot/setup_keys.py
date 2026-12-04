@@ -107,7 +107,7 @@ def main():
         dest_dir.mkdir(parents=True, exist_ok=True)
         target = dest_dir / ".env"
         _write_env_file(target, active_keys)
-        print(f"\n✓ Successfully saved keys to {target}!")
+        print(f"\nSuccessfully saved keys to {target}!")
 
     elif choice == "3":
         if is_windows:
@@ -115,10 +115,10 @@ def main():
             for k, v in active_keys.items():
                 try:
                     subprocess.run(["setx", k, v], check=True, capture_output=True)
-                    print(f"  ✓ Registered {k}")
+                    print(f"  Registered {k}")
                 except Exception as e:
-                    print(f"  ✗ Failed to set {k}: {e}")
-            print("\n✓ Keys successfully saved to Windows Environment!")
+                    print(f"  Failed to set {k}: {e}")
+            print("\nKeys successfully saved to Windows Environment!")
             print("Note: Restart open Command Prompt or PowerShell windows for new variables to take effect.")
         else:
             shell = os.environ.get("SHELL", "")
@@ -128,7 +128,7 @@ def main():
                 f.write("\n# --- Chatybot API Keys ---\n")
                 for k, v in active_keys.items():
                     f.write(f'export {k}="{v}"\n')
-            print(f"✓ Successfully saved keys to {profile}!")
+            print(f"Successfully saved keys to {profile}!")
             print(f"Run 'source {profile}' to activate in this terminal.")
 
     elif choice == "4":
@@ -148,7 +148,7 @@ def main():
         # Default: local .env
         target = Path(".env")
         _write_env_file(target, active_keys)
-        print(f"\n✓ Successfully created {target} in current directory!")
+        print(f"\nSuccessfully created {target} in current directory!")
 
     print("\nSetup complete!")
     print("To verify your active keys inside Chatybot, start the app and run /env:")

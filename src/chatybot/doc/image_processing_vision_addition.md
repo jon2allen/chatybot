@@ -1,6 +1,6 @@
 # Vision/Image Interpretation Additions
 
-## 🎯 NEW SECTION: Image Interpretation with Vision Models
+## NEW SECTION: Image Interpretation with Vision Models
 
 ### Overview
 
@@ -14,7 +14,7 @@ Both OpenAI and OpenRouter support vision capabilities through their chat comple
 
 ---
 
-## 📖 Vision API Quick Reference
+## Vision API Quick Reference
 
 ### Supported Operations
 
@@ -28,7 +28,7 @@ Both OpenAI and OpenRouter support vision capabilities through their chat comple
 
 ---
 
-## 🔹 OpenAI Vision API (2025)
+## OpenAI Vision API (2025)
 
 ### Endpoint
 ```
@@ -144,7 +144,7 @@ curl https://api.openai.com/v1/chat/completions \
 
 ---
 
-## 🔹 OpenRouter Vision API (2025)
+## OpenRouter Vision API (2025)
 
 ### Endpoint
 ```
@@ -257,7 +257,7 @@ curl https://openrouter.ai/api/v1/chat/completions \
 
 ---
 
-## 🎯 Practical Vision Examples
+## Practical Vision Examples
 
 ### Example 1: Simple Image Description
 
@@ -310,7 +310,7 @@ payload = {
 
 ---
 
-## 🔧 Handling JPEG Images Specifically
+## Handling JPEG Images Specifically
 
 ### JPEG Best Practices
 
@@ -380,7 +380,7 @@ async def describe_jpeg_openrouter(api_key, image_path):
 
 ---
 
-## ⚠️ Common Errors and Solutions
+## Common Errors and Solutions
 
 ### Error 1: Base64 Decoding Failed
 
@@ -450,16 +450,16 @@ Check [OpenAI Models](https://platform.openai.com/docs/models) or [OpenRouter Mo
 
 ---
 
-## 📊 Performance Comparison
+## Performance Comparison
 
 ### Accuracy (Image Description)
 
 | Model | Detail | Context Understanding | Speed | Cost |
 |-------|--------|---------------------|-------|------|
-| gpt-4o | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | $$$$ |
-| gpt-4o-mini | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | $$ |
-| gemini-2.5-flash-image | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | $ |
-| claud-3-5-sonnet | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ | $$$ |
+| gpt-4o | | | | $$$$ |
+| gpt-4o-mini | | | | $$ |
+| gemini-2.5-flash-image | | | | $ |
+| claud-3-5-sonnet | | | | $$$ |
 
 ### Token Usage
 
@@ -470,7 +470,7 @@ Check [OpenAI Models](https://platform.openai.com/docs/models) or [OpenRouter Mo
 
 ---
 
-## 🎓 Best Practices
+## Best Practices
 
 ### 1. Preprocess Your Images
 ```python
@@ -546,7 +546,7 @@ async def batch_describe(images, model="gpt-4o"):
 
 ---
 
-## 🔗 Quick Reference: Common Vision Tasks
+## Quick Reference: Common Vision Tasks
 
 | Task | OpenAI Model | OpenRouter Model | Prompt Example |
 |------|--------------|-------------------|----------------|
@@ -561,7 +561,7 @@ async def batch_describe(images, model="gpt-4o"):
 
 ---
 
-## 📚 Resources
+## Resources
 
 - [OpenAI Vision Documentation](https://platform.openai.com/docs/guides/vision)
 - [OpenRouter Vision Documentation](https://openrouter.ai/docs/guides/overview/multimodal/images)

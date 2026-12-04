@@ -33,7 +33,7 @@ row highlighted. A status bar at the bottom shows available key bindings.
 │  1   mistral_1              mistral-large-2512               mistral   0.70    │
 │  2   devstral_1             devstral-2512                    -         0.70    │
 │  3   mistral_35             mistral-medium-2604              -         0.20    │
-│ >4   gemini_flash           gemini-2.5-flash                 google    0.00  ◀ │
+│ >4   gemini_flash           gemini-2.5-flash                 google    0.00  │
 │  5   gemini_pro             gemini-2.5-pro                   google    0.00    │
 │  6   gemma_3                gemma-3-27b-it                   -         0.20    │
 │  7   openai_gpt4            gpt-4o                           openai    0.10    │
@@ -90,7 +90,7 @@ Editable fields show the current value inline. Dropdown-style fields
 │  1   mistra │  Model Name:  [gemini-2.5-flash                ] │    0.70       │
 │  2   devstr │  Type:        < chat ▸                    ▼      │    0.70       │
 │  3   mistra │                                                  │    0.20       │
-│ >4   gemini │  ── Endpoint ──────────────────────────────      │    0.00  ◀    │
+│ >4   gemini │  ── Endpoint ──────────────────────────────      │    0.00     │
 │  5   gemini │  Base URL:    [https://generativelanguage.go...] │    0.00       │
 │  6   gemma_ │  API Key Env: [GEMINI_API_KEY                 ]  │    0.20       │
 │  7   openai │  Vendor:      < google ▸                  ▼      │    0.10       │
@@ -180,7 +180,7 @@ A small confirmation dialog. Shows the alias and model name for clarity.
 
 ```
           ┌──────────────────────────────────────────────┐
-          │            ⚠  Delete Model?                  │
+          │ Delete Model? │
           ├──────────────────────────────────────────────┤
           │                                              │
           │  Are you sure you want to delete:            │
@@ -517,7 +517,7 @@ The TUI validates edits through Pydantic but does **not block** the user:
 
 The status bar shows warnings like:
 ```
-⚠ Temperature 5.0 outside typical range (0.0-2.0) - saved anyway
+ Temperature 5.0 outside typical range (0.0-2.0) - saved anyway
 ```
 
 This "warn but don't block" approach allows power users to experiment

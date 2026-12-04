@@ -15,7 +15,7 @@ set fixture_file = "scratch/retry_test/simulated_model_turn.xml"
 set test_timestamp = "2026-09-16"
 
 /echo "========================================================"
-/echo "🧪 STARTING TOOL RETRY, FIX & INJECT CHATDSL TEST"
+/echo "STARTING TOOL RETRY, FIX & INJECT CHATDSL TEST"
 /echo "========================================================"
 
 # Enable tools and ensure clean test directory
@@ -87,5 +87,5 @@ set generated_secret = "CHATDSL_RETRY_VALIDATION_TOKEN_42"
 # 7. Cleanup & Completion Summary
 # ------------------------------------------------------------------------------
 /echo "\n========================================================"
-/echo "✅ CHATDSL TOOL RETRY & INJECT TEST MATRIX FINISHED"
+/echo "CHATDSL TOOL RETRY & INJECT TEST MATRIX FINISHED"
 /echo "========================================================"

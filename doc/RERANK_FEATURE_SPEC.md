@@ -60,7 +60,7 @@ Executes semantic relevance scoring on the active `/documents` source against a 
     *   `full_doc=true`: If the active source is a database (`db=<name>`), it will look up the parent record by its `doc_id` and return the **entire parent document content** instead of just the chunk. For other sources (`dir` or `var`), it defaults to returning the full file text or full variable item content respectively.
 
 > [!NOTE]
-> ### 🔍 Unified Sub-Document Chunking:
+> ### Unified Sub-Document Chunking:
 > By default, Chatybot assumes **sub-document chunking** across all document sources to ensure maximum semantic search accuracy:
 > 1. **Directory Files (`dir="<path>"`)**: Splits files into sentence chunks of `item` size.
 > 2. **Database Tables (`db=<name>`)**: Splits the `content` field of each database record into chunks of `item` size, preserving a reference linkage back to the parent `doc_id` and metadata.
@@ -76,7 +76,7 @@ Executes semantic relevance scoring on the active `/documents` source against a 
 6.  **Append to Chat History (`self.chat_history`)**: Log the `/rerank` execution as a virtual conversation turn. The query serves as the user message (e.g., `"[Rerank Query] separation of powers"`), and the formatted ASCII results table serves as the assistant response.
 
 > [!TIP]
-> ### 💡 Key Advantages of Virtual Chat Appending:
+> ### Key Advantages of Virtual Chat Appending:
 > * **Immediate Saving**: Running `/save results.txt` directly after `/rerank` will write the full ASCII ranking report to a file.
 > * **Persistent Logging**: Running `/dblog` immediately after `/rerank` will save the full results table into your active TinyDB history.
 > * **Contextual Follow-up**: The LLM will have access to the ranked results in the thread history, allowing you to ask natural follow-up questions like: *"Summarize the top match in the list."*

@@ -28,9 +28,9 @@ Mistral AI has evolved through **three distinct reasoning formats**, each repres
 
 | Format | Official Support | Innovation Level | Primary Use Case |
 |--------|-----------------|------------------|------------------|
-| **Structured Content (List)** | ✅ Yes | ⭐⭐⭐⭐⭐ **Novel** | API responses with `reasoning_effort="high"` |
-| **`<think>` Tags** | ✅ Yes | ⭐⭐⭐ | Text-based reasoning markers |
-| **`<thought>` Tags** | ❌ No (Community) | ⭐⭐ | Legacy/custom implementations |
+| **Structured Content (List)** | Yes | **Novel** | API responses with `reasoning_effort="high"` |
+| **`<think>` Tags** | Yes | | Text-based reasoning markers |
+| **`<thought>` Tags** | No (Community) | | Legacy/custom implementations |
 
 **Key Insight**: Mistral's **Structured Content (List Format)** is the **breakthrough innovation** of 2026. It represents a paradigm shift from **string-based markers** (`<think>`, `<thought>`) to **structured data** that cleanly separates thinking from final output at the API level.
 
@@ -83,30 +83,30 @@ This is a **fundamental architectural change** that treats reasoning as first-cl
 
 ### Supported Models
 
-- ✅ `mistral-medium-3.5` (includes `mistral-medium-2604`)
-- ✅ `mistral-small-latest`
-- ✅ `mistral-small-4`
-- ✅ `magistral-medium-latest`
-- ✅ `magistral-small-latest`
-- ❌ `mistral-large-2512` (older, pre-reasoning)
-- ❌ `mistral-medium-2312` (older)
+- `mistral-medium-3.5` (includes `mistral-medium-2604`)
+- `mistral-small-latest`
+- `mistral-small-4`
+- `magistral-medium-latest`
+- `magistral-small-latest`
+- `mistral-large-2512` (older, pre-reasoning)
+- `mistral-medium-2312` (older)
 
 ### Advantages
 
-1. **✅ Explicit Structure**: No ambiguity - thinking and text are separate, typed entities
-2. **✅ Programmatic Access**: Extract thinking or answer with simple dictionary access
-3. **✅ Multiple Blocks**: Can have interleaved thinking and text blocks
-4. **✅ Future-Proof**: Extensible to multimodal (images, audio) and tool calls
-5. **✅ No String Parsing**: No fragile regex needed
-6. **✅ Clean Separation**: Thinking doesn't pollute the final answer
-7. **✅ Standard Compliant**: Follows modern API design patterns
+1. ** Explicit Structure**: No ambiguity - thinking and text are separate, typed entities
+2. ** Programmatic Access**: Extract thinking or answer with simple dictionary access
+3. ** Multiple Blocks**: Can have interleaved thinking and text blocks
+4. ** Future-Proof**: Extensible to multimodal (images, audio) and tool calls
+5. ** No String Parsing**: No fragile regex needed
+6. ** Clean Separation**: Thinking doesn't pollute the final answer
+7. ** Standard Compliant**: Follows modern API design patterns
 
 ### Disadvantages
 
-1. **⚠️ Breaking Change**: Existing code expecting `string` content will crash
-2. **⚠️ Complexity**: More complex to handle than simple strings
-3. **⚠️ New Models Only**: Requires Mistral's 2026 models
-4. **⚠️ SDK Support**: May require updated SDKs
+1. ** Breaking Change**: Existing code expecting `string` content will crash
+2. ** Complexity**: More complex to handle than simple strings
+3. ** New Models Only**: Requires Mistral's 2026 models
+4. ** SDK Support**: May require updated SDKs
 
 ### Real-World Example
 
@@ -196,25 +196,25 @@ Final answer: The solution is 42.
 
 ### Supported Models
 
-- ✅ `mistral-medium-3.5` (with `reasoning_effort`)
-- ✅ `mistral-small-latest` (with `reasoning_effort`)
-- ✅ `magistral-medium-latest` (always uses reasoning)
-- ✅ `magistral-small-latest` (always uses reasoning)
-- ❌ Older models without reasoning support
+- `mistral-medium-3.5` (with `reasoning_effort`)
+- `mistral-small-latest` (with `reasoning_effort`)
+- `magistral-medium-latest` (always uses reasoning)
+- `magistral-small-latest` (always uses reasoning)
+- Older models without reasoning support
 
 ### Advantages
 
-1. **✅ Human Readable**: Easy to read and understand in raw form
-2. **✅ Backward Compatible**: Works with existing string-handling code
-3. **✅ Simple**: No complex data structures
-4. **✅ Familiar**: Similar to other AI reasoning formats
+1. ** Human Readable**: Easy to read and understand in raw form
+2. ** Backward Compatible**: Works with existing string-handling code
+3. ** Simple**: No complex data structures
+4. ** Familiar**: Similar to other AI reasoning formats
 
 ### Disadvantages
 
-1. **⚠️ String Parsing Required**: Need regex to extract thinking
-2. **⚠️ Fragile**: Tags can be nested or malformed
-3. **⚠️ Ambiguous**: Thinking and answer mixed in one string
-4. **⚠️ Not Machine-Optimized**: Harder to parse programmatically
+1. ** String Parsing Required**: Need regex to extract thinking
+2. ** Fragile**: Tags can be nested or malformed
+3. ** Ambiguous**: Thinking and answer mixed in one string
+4. ** Not Machine-Optimized**: Harder to parse programmatically
 
 ### Code Handling Example
 
@@ -259,7 +259,7 @@ The answer is: 42
 
 | Feature | Description |
 |---------|-------------|
-| **Official Support** | ❌ No - community only |
+| **Official Support** | No - community only |
 | **Data Structure** | Plain text with XML-style tags |
 | **Origin** | Community/third-party implementations |
 | **Compatibility** | Varies by implementation |
@@ -267,32 +267,32 @@ The answer is: 42
 
 ### Supported Models/Implementations
 
-- ⚠️ Some local Mistral models via Ollama
-- ⚠️ Custom implementations
-- ⚠️ Third-party wrappers
-- ❌ **Not** official Mistral API
+- Some local Mistral models via Ollama
+- Custom implementations
+- Third-party wrappers
+- **Not** official Mistral API
 
 ### Advantages
 
-1. **✅ Familiar to some users**: Used in other AI systems
-2. **✅ Simple concept**: Easy to understand
+1. ** Familiar to some users**: Used in other AI systems
+2. ** Simple concept**: Easy to understand
 
 ### Disadvantages
 
-1. **❌ Not Official**: Never supported by Mistral
-2. **❌ Inconsistent**: No standard format
-3. **❌ Deprecated**: Being replaced by official formats
-4. **❌ Confusing**: Similar to `<think>` but different
+1. ** Not Official**: Never supported by Mistral
+2. ** Inconsistent**: No standard format
+3. ** Deprecated**: Being replaced by official formats
+4. ** Confusing**: Similar to `<think>` but different
 
 ### Comparison: `<think>` vs `<thought>`
 
 | Aspect | `<think>` | `<thought>` |
 |--------|-----------|-------------|
-| **Official** | ✅ Yes | ❌ No |
-| **Mistral API** | ✅ Supported | ❌ Not supported |
-| **Reasoning Effort** | ✅ Works with `reasoning_effort` | ❌ No |
-| **Standardization** | ✅ Consistent | ❌ Varies |
-| **Future** | ✅ Actively developed | ❌ Deprecated |
+| **Official** | Yes | No |
+| **Mistral API** | Supported | Not supported |
+| **Reasoning Effort** | Works with `reasoning_effort` | No |
+| **Standardization** | Consistent | Varies |
+| **Future** | Actively developed | Deprecated |
 
 ---
 
@@ -300,22 +300,22 @@ The answer is: 42
 
 | Feature | Structured Content (List) | `<think>` Tags | `<thought>` Tags |
 |---------|--------------------------|----------------|------------------|
-| **Official Support** | ✅ Yes | ✅ Yes | ❌ No |
+| **Official Support** | Yes | Yes | No |
 | **Introduced** | April 2026 | 2025 | Pre-2025 |
 | **Data Type** | List of dicts | String | String |
-| **Separation** | ✅ Explicit | ⚠️ Tag-based | ⚠️ Tag-based |
-| **Parsing** | ✅ Trivial (dict access) | ⚠️ Regex required | ⚠️ Regex required |
-| **Machine-Readable** | ✅ Excellent | ⚠️ Good | ⚠️ Good |
-| **Human-Readable** | ⚠️ Requires formatting | ✅ Excellent | ✅ Excellent |
-| **Extensible** | ✅ Yes (new types) | ❌ No | ❌ No |
-| **Multimodal Ready** | ✅ Yes | ❌ No | ❌ No |
-| **Tool Calls** | ✅ Compatible | ❌ No | ❌ No |
-| **Backward Compatible** | ❌ No (breaking) | ✅ Yes | ✅ Yes |
-| **Performance** | ✅ Fast (direct access) | ⚠️ Slower (regex) | ⚠️ Slower (regex) |
-| **Error Handling** | ✅ Robust | ⚠️ Fragile | ⚠️ Fragile |
+| **Separation** | Explicit | Tag-based | Tag-based |
+| **Parsing** | Trivial (dict access) | Regex required | Regex required |
+| **Machine-Readable** | Excellent | Good | Good |
+| **Human-Readable** | Requires formatting | Excellent | Excellent |
+| **Extensible** | Yes (new types) | No | No |
+| **Multimodal Ready** | Yes | No | No |
+| **Tool Calls** | Compatible | No | No |
+| **Backward Compatible** | No (breaking) | Yes | Yes |
+| **Performance** | Fast (direct access) | Slower (regex) | Slower (regex) |
+| **Error Handling** | Robust | Fragile | Fragile |
 | **API Version** | v1 (2026) | v1 (2025+) | Varies |
 | **Model Support** | Medium 3.5+, Small 4 | Medium 3.5+, Small Latest | Community only |
-| **Future-Proof** | ✅ Yes | ⚠️ Limited | ❌ No |
+| **Future-Proof** | Yes | Limited | No |
 
 ---
 
@@ -323,27 +323,27 @@ The answer is: 42
 
 ### Use Structured Content (List Format) When:
 
-- ✅ You're using **Mistral Medium 3.5** or **Mistral Small 4**
-- ✅ You need **programmatic access** to reasoning vs. answer
-- ✅ You want **clean separation** of thinking and output
-- ✅ You're building **production applications**
-- ✅ You need **future extensibility** (multimodal, tools)
-- ✅ You want **maximum reliability** in parsing
+- You're using **Mistral Medium 3.5** or **Mistral Small 4**
+- You need **programmatic access** to reasoning vs. answer
+- You want **clean separation** of thinking and output
+- You're building **production applications**
+- You need **future extensibility** (multimodal, tools)
+- You want **maximum reliability** in parsing
 
 ### Use `<think>` Tags When:
 
-- ✅ You're using **older code** that expects strings
-- ✅ You want **human-readable** raw output
-- ✅ You need **backward compatibility**
-- ✅ You're using **Magistral models** (always use reasoning)
-- ✅ You prefer **simplicity** over structure
+- You're using **older code** that expects strings
+- You want **human-readable** raw output
+- You need **backward compatibility**
+- You're using **Magistral models** (always use reasoning)
+- You prefer **simplicity** over structure
 
 ### Use `<thought>` Tags When:
 
-- ⚠️ You're using a **custom implementation**
-- ⚠️ You have **legacy code** that can't be changed
-- ⚠️ You're working with **third-party wrappers** that use it
-- ❌ **Not recommended** for new projects
+- You're using a **custom implementation**
+- You have **legacy code** that can't be changed
+- You're working with **third-party wrappers** that use it
+- **Not recommended** for new projects
 
 ---
 
@@ -493,7 +493,7 @@ client.chat.complete(
 | 2024 | Mistral Large 1 | Plain text only |
 | Early 2025 | Reasoning Models | `<think>` tags (Magistral) |
 | Mid 2025 | Mistral Small Latest | `<think>` tags with `reasoning_effort` |
-| **April 2026** | **Mistral Medium 3.5** | **Structured Content (List)** ⭐ |
+| **April 2026** | **Mistral Medium 3.5** | **Structured Content (List)** |
 | May 2026 | Mistral Small 4 | Structured Content |
 
 ### Evolution Philosophy
@@ -510,7 +510,7 @@ Mistral's Structured Content represents a **paradigm shift** from treating reaso
 
 ### For Application Developers
 
-1. **✅ Always check the content type**
+1. ** Always check the content type**
    ```python
    if isinstance(content, list):
        # Handle structured format
@@ -518,7 +518,7 @@ Mistral's Structured Content represents a **paradigm shift** from treating reaso
        # Handle string format
    ```
 
-2. **✅ Use `reasoning_effort` for complex tasks**
+2. ** Use `reasoning_effort` for complex tasks**
    ```python
    # For reasoning-heavy tasks
    response = client.chat.complete(..., reasoning_effort="high")
@@ -527,13 +527,13 @@ Mistral's Structured Content represents a **paradigm shift** from treating reaso
    response = client.chat.complete(..., reasoning_effort="none")
    ```
 
-3. **✅ Extract thinking and answer separately**
+3. ** Extract thinking and answer separately**
    ```python
    thinking = extract_thinking(response)
    answer = extract_answer(response)
    ```
 
-4. **✅ Handle both formats gracefully**
+4. ** Handle both formats gracefully**
    ```python
    def get_answer(response):
        content = response.choices[0].message.content
@@ -547,17 +547,17 @@ Mistral's Structured Content represents a **paradigm shift** from treating reaso
 
 ### For Model Prompting
 
-1. **✅ Use structured prompts for structured output**
+1. ** Use structured prompts for structured output**
    ```
    Think step by step, then provide the final answer.
    ```
 
-2. **✅ Be explicit about format expectations**
+2. ** Be explicit about format expectations**
    ```
    Provide your reasoning in <think> tags, then the final answer.
    ```
 
-3. **❌ Avoid mixing formats**
+3. ** Avoid mixing formats**
    ```
    # Bad - mixing formats
    <think>Reasoning...</think>

@@ -106,7 +106,7 @@ Both OpenAI and OpenRouter support vision capabilities through their chat comple
 
 ---
 
-### 🔹 OpenAI Vision API (2025)
+### OpenAI Vision API (2025)
 
 #### Endpoint
 ```
@@ -222,7 +222,7 @@ curl https://api.openai.com/v1/chat/completions \
 
 ---
 
-### 🔹 OpenRouter Vision API (2025)
+### OpenRouter Vision API (2025)
 
 #### Endpoint
 ```
@@ -335,7 +335,7 @@ curl https://openrouter.ai/api/v1/chat/completions \
 
 ---
 
-### 🎯 cURL Examples for Vision Models
+### cURL Examples for Vision Models
 
 Here are ready-to-use cURL commands for each major vision-capable model. All examples use your exact use case - describing a JPEG image.
 
@@ -577,7 +577,7 @@ curl https://openrouter.ai/api/v1/chat/completions \
 
 ---
 
-### 💡 Cross-Platform Helper Script
+### Cross-Platform Helper Script
 
 Save this as `describe_image.sh`:
 
@@ -662,7 +662,7 @@ Usage:
 
 ---
 
-### 🎯 Practical Vision Examples
+### Practical Vision Examples
 
 #### Example 1: Simple Image Description
 
@@ -715,7 +715,7 @@ payload = {
 
 ---
 
-### 🔧 Common Errors and Solutions
+### Common Errors and Solutions
 
 #### Error 1: Base64 Decoding Failed
 
@@ -1858,7 +1858,7 @@ As AI continues to evolve, image processing will become even more powerful and a
 
 ---
 
-*Happy coding! 🎨*
+*Happy coding! *
 
 ---
 

@@ -7,7 +7,7 @@ This document explores design options for implementing a `/run` command in ChatD
 1. **Execute Mode**: Run a shell command and store output in `last_completion`
 2. **Extract Mode**: Parse `last_completion` for tool calls and populate special variables
 
-> **⚠️  CRITICAL**: This document was updated to address security vulnerabilities and consistency issues identified in the original design. See [Critical Fixes](#critical-fixes) section.
+> ** CRITICAL**: This document was updated to address security vulnerabilities and consistency issues identified in the original design. See [Critical Fixes](#critical-fixes) section.
 
 ---
 
@@ -27,7 +27,7 @@ The need for a `/run` command arises from two use cases:
 
 ## Critical Fixes (Addressed from Original Design)
 
-### 🔴 P0: Shell Injection Vulnerability
+### P0: Shell Injection Vulnerability
 **Problem**: Original design used `subprocess.run(command, shell=True)` combined with `${VAR}` substitution, creating arbitrary code execution risk.
 
 **Fix**: 
@@ -44,7 +44,7 @@ subprocess.run(command, shell=True)  # Injection vector!
 subprocess.run(shlex.split(command), shell=False)  # No injection possible
 ```
 
-### 🔴 P0: Contradictory Blocklist
+### P0: Contradictory Blocklist
 **Problem**: Original BLOCKED_COMMANDS included `curl` and `wget`, but examples showed `/run curl "https://api.weather.com/..."`
 
 **Fix**: Replace coarse blocklist with **pattern-based dangerous operation detection** + user confirmation:
@@ -64,7 +64,7 @@ DANGEROUS_PATTERNS = [
 
 **Allow by default**: `curl`, `wget`, `ls`, `cat`, `grep`, `echo`, `date`, `df`, `du`, `free`, `mv`, `cp`, etc.
 
-### 🟡 P1: Variable Store Inconsistency
+### P1: Variable Store Inconsistency
 **Problem**: Original implementation wrote to `self.last_completion` but read from `load_var("LAST_COMPLETION")`
 
 **Fix**: Use `buffer_manager` consistently for all variable storage:
@@ -76,7 +76,7 @@ self.buffer_manager.set_script_var('LAST_COMPLETION', result.stdout)
 last_completion = self.buffer_manager.get_script_var('LAST_COMPLETION')
 ```
 
-### 🟡 P1: Multi-Tool Support (Day-One Requirement)
+### P1: Multi-Tool Support (Day-One Requirement)
 **Problem**: Original doc punted on multi-tool indexing (`${TOOL_NAME[0]}`)
 
 **Fix**: Multi-tool support is **non-optional**. Modern LLMs routinely return multiple tool calls.
@@ -92,7 +92,7 @@ ${TOOL_ARGS[0]}            # Indexed access to args
 ${TOOL_CALLS}              # JSON array of all tool calls
 ```
 
-### 🟡 P1: Parser Registration
+### P1: Parser Registration
 **Action**: Must add to `src/chatybot/chatdsl_parse.py`:
 ```python
 VALID_ESCAPE_COMMANDS = {
@@ -102,7 +102,7 @@ VALID_ESCAPE_COMMANDS = {
 }
 ```
 
-### 🟡 P2: State Flag Audit Required
+### P2: State Flag Audit Required
 **Problem**: `auto_exit_pending` flag was added but has no visible consumer
 
 **Action**: Before adding more state, audit existing flags:
@@ -112,7 +112,7 @@ VALID_ESCAPE_COMMANDS = {
 
 **Command**: `grep -rn "auto_exit_pending" src/chatybot/`
 
-### 🟡 P2: ;; Tokenization Conflict
+### P2: ;; Tokenization Conflict
 **Problem**: `/run` output containing `;;` could accidentally terminate multiline blocks
 
 **Mitigation**: Only treat `;;` as multiline terminator when it appears on its own line:
@@ -331,17 +331,17 @@ elif cmd.startswith("/extract_tools"):
 
 | Feature | Option 1: Subcommands | Option 2: Flags | Option 3: Separate Commands |
 |---------|----------------------|----------------|---------------------------|
-| **Syntax Clarity** | ✅✅ Good | ✅ Good | ✅✅✅ Best |
-| **Ease of Learning** | ✅✅ | ✅ | ✅✅✅ |
+| **Syntax Clarity** | Good | Good | Best |
+| **Ease of Learning** | | | |
 | **Command Count** | 1 | 1 | 2 |
-| **Discoverability** | ✅✅ | ⚠️ | ✅✅ |
-| **Extensibility** | ✅✅✅ Best | ✅✅ | ✅✅ |
-| **Shell Conflict Risk** | ⚠️ (quote parsing) | ⚠️ (flag parsing) | ✅✅ |
-| **Script Readability** | ✅✅ | ✅ | ✅✅✅ |
-| **Unix-like** | ⚠️ | ✅✅ | ✅✅✅ |
-| **Type Safety** | ✅✅ | ✅✅ | ✅✅✅ |
-| **Implementation Complexity** | ⚠️ | ⚠️ | ✅✅ |
-| **Security** | ✅✅ (with fixes) | ✅✅ (with fixes) | ✅✅✅ (with fixes) |
+| **Discoverability** | | | |
+| **Extensibility** | Best | | |
+| **Shell Conflict Risk** | (quote parsing) | (flag parsing) | |
+| **Script Readability** | | | |
+| **Unix-like** | | | |
+| **Type Safety** | | | |
+| **Implementation Complexity** | | | |
+| **Security** | (with fixes) | (with fixes) | (with fixes) |
 
 ---
 
@@ -483,15 +483,15 @@ def execute_shell_command(self, command, timeout=30):
                 f"Blocked (safe mode): {danger}")
             self.buffer_manager.set_script_var('LAST_ERROR', '')
             self.buffer_manager.set_script_var('LAST_EXIT_CODE', '-1')
-            print(f"⚠️  Blocked: {danger}")
+            print(f" Blocked: {danger}")
             return
         else:
-            confirm = input(f"⚠️  {danger} Execute anyway? (y/N): ")
+            confirm = input(f" {danger} Execute anyway? (y/N): ")
             if confirm.lower() != 'y':
                 self.buffer_manager.set_script_var('LAST_COMPLETION', "Command aborted by user")
                 self.buffer_manager.set_script_var('LAST_ERROR', '')
                 self.buffer_manager.set_script_var('LAST_EXIT_CODE', '-1')
-                print("❌ Command aborted")
+                print(" Command aborted")
                 return
     
     try:
@@ -512,26 +512,26 @@ def execute_shell_command(self, command, timeout=30):
         self.buffer_manager.set_script_var('LAST_EXIT_CODE', str(result.returncode))
         
         if result.returncode != 0:
-            print(f"⚠️  Command exited with code {result.returncode}")
+            print(f" Command exited with code {result.returncode}")
         else:
-            print(f"✅ Command executed")
+            print(f" Command executed")
             
     except subprocess.TimeoutExpired:
         self.buffer_manager.set_script_var('LAST_COMPLETION', 
             f"Error: Command timed out after {timeout}s")
         self.buffer_manager.set_script_var('LAST_ERROR', '')
         self.buffer_manager.set_script_var('LAST_EXIT_CODE', '-2')
-        print(f"⏰ Timeout after {timeout}s")
+        print(f" Timeout after {timeout}s")
     except FileNotFoundError as e:
         self.buffer_manager.set_script_var('LAST_COMPLETION', '')
         self.buffer_manager.set_script_var('LAST_ERROR', f"Command not found: {e.filename}")
         self.buffer_manager.set_script_var('LAST_EXIT_CODE', '-1')
-        print(f"❌ Command not found: {e.filename}")
+        print(f" Command not found: {e.filename}")
     except Exception as e:
         self.buffer_manager.set_script_var('LAST_COMPLETION', '')
         self.buffer_manager.set_script_var('LAST_ERROR', str(e))
         self.buffer_manager.set_script_var('LAST_EXIT_CODE', '-1')
-        print(f"⚠️  Error: {e}")
+        print(f" Error: {e}")
 
 
 def check_dangerous(self, command):
@@ -600,7 +600,7 @@ def extract_tool_calls(self, format_hint="auto"):
         self.buffer_manager.set_script_var('TOOL_ARGS', '')
         self.buffer_manager.set_script_var('TOOL_CALL', '')
         self.buffer_manager.set_script_var('TOOL_CALLS', '[]')
-        print("⚠️  No content in LAST_COMPLETION to parse")
+        print(" No content in LAST_COMPLETION to parse")
         return
     
     # Try different formats based on hint or auto-detection
@@ -652,14 +652,14 @@ def extract_tool_calls(self, format_hint="auto"):
             self.buffer_manager.set_script_var(f'TOOL_NAME[{i}]', tool.get('name', ''))
             self.buffer_manager.set_script_var(f'TOOL_ARGS[{i}]', tool.get('args', ''))
         
-        print(f"✅ Extracted {len(tool_calls)} tool call(s) ({detected_format})")
+        print(f" Extracted {len(tool_calls)} tool call(s) ({detected_format})")
     else:
         self.buffer_manager.set_script_var('TOOL_NAME', '')
         self.buffer_manager.set_script_var('TOOL_ARGS', '')
         self.buffer_manager.set_script_var('TOOL_CALL', '')
         self.buffer_manager.set_script_var('TOOL_CALLS', '[]')
         self.buffer_manager.set_script_var('TOOL_ERROR', 'No tool calls found')
-        print("⚠️  No tool calls found in LAST_COMPLETION")
+        print(" No tool calls found in LAST_COMPLETION")
 
 
 def _parse_xml_tool_calls(self, text):
@@ -853,11 +853,11 @@ self.safe_mode = True  # Default to safe
 # New commands:
 elif cmd == "/run_safe":
     self.safe_mode = True
-    print("✅ Safe mode enabled - dangerous patterns require confirmation")
+    print(" Safe mode enabled - dangerous patterns require confirmation")
 
 elif cmd == "/run_unsafe":
     self.safe_mode = False
-    print("⚠️  Safe mode disabled - dangerous commands allowed without confirmation")
+    print(" Safe mode disabled - dangerous commands allowed without confirmation")
 ```
 
 ### Why This Approach Works
@@ -1171,13 +1171,13 @@ The **recommended approach** is **Option 3 (Separate Commands)**:
 
 **Critical Changes from Original Design**:
 
-1. ✅ **Security**: Removed `shell=True`, using `shlex.split()` + `shell=False`
-2. ✅ **Blocklist**: Replaced with pattern-based dangerous operation detection + confirmation
-3. ✅ **Multi-Tool**: Day-one support with indexed variables (`${TOOL_NAME[0]}`, etc.)
-4. ✅ **Variable Store**: Consistent use of `buffer_manager.set_script_var()` / `get_script_var()`
-5. ✅ **Parser Limits**: Examples compatible with current single-line `/if` syntax
-6. ✅ **Registration**: Added note about VALID_ESCAPE_COMMANDS requirement
-7. ✅ **State Audit**: Added pre-implementation checklist for `auto_exit_pending`
-8. ✅ **Tokenization**: Added test case for `;;` in output
+1. **Security**: Removed `shell=True`, using `shlex.split()` + `shell=False`
+2. **Blocklist**: Replaced with pattern-based dangerous operation detection + confirmation
+3. **Multi-Tool**: Day-one support with indexed variables (`${TOOL_NAME[0]}`, etc.)
+4. **Variable Store**: Consistent use of `buffer_manager.set_script_var()` / `get_script_var()`
+5. **Parser Limits**: Examples compatible with current single-line `/if` syntax
+6. **Registration**: Added note about VALID_ESCAPE_COMMANDS requirement
+7. **State Audit**: Added pre-implementation checklist for `auto_exit_pending`
+8. **Tokenization**: Added test case for `;;` in output
 
 This design transforms ChatDSL from a prompt runner into a **real agentic scripting environment** with safe shell integration and tool call extraction. The security model is robust, and the implementation is compatible with the existing codebase.

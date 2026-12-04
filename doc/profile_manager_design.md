@@ -50,14 +50,14 @@ The goal is to add profile discovery, lifecycle management (create/edit/clone/de
 
 | Capability | Status |
 |---|---|
-| `--profile <path>` CLI flag | ✅ Implemented (`chatybot_app.py:5158`) |
-| `default_profile` from `tools_config.toml` | ✅ Implemented (`chatybot_app.py:213`) |
-| Execute profile `.chatdsl` at startup | ✅ Implemented (`chatybot_app.py:5064`) |
-| Profile directory & template presets | ❌ Not yet |
-| `/profile` in-REPL subcommands | ❌ Not yet |
-| `--profile-edit`, `--profile-list` CLI flags | ❌ Not yet |
-| `profile_manager.py` module | ❌ Not yet |
-| Curses TUI profile editor | ❌ Not yet |
+| `--profile <path>` CLI flag | Implemented (`chatybot_app.py:5158`) |
+| `default_profile` from `tools_config.toml` | Implemented (`chatybot_app.py:213`) |
+| Execute profile `.chatdsl` at startup | Implemented (`chatybot_app.py:5064`) |
+| Profile directory & template presets | Not yet |
+| `/profile` in-REPL subcommands | Not yet |
+| `--profile-edit`, `--profile-list` CLI flags | Not yet |
+| `profile_manager.py` module | Not yet |
+| Curses TUI profile editor | Not yet |
 
 > [!NOTE]
 > `execute_script()` requires **no changes**. Profile files are valid `.chatdsl` scripts as-is. The `profile_manager.py` module only needs to scan the first few comment lines to extract display metadata.

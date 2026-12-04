@@ -1607,7 +1607,7 @@ def _build_tool_retry_buffer(candidate: dict, app, raw_text: str = "") -> str:
         else:
             lines.append("# (No parameters declared)")
     else:
-        lines.append(f"# ⚠️  WARNING: '{tool_name}' is NOT a recognized/enabled tool name!")
+        lines.append(f"# WARNING: '{tool_name}' is NOT a recognized/enabled tool name!")
         lines.append("# Please edit the \"tool\" property below to a valid tool name.")
         lines.append("#")
         lines.append("# AVAILABLE ENABLED TOOLS:")
@@ -1653,11 +1653,10 @@ def _record_rescued_tool_execution(app, tool_name: str, args: dict, result_str: 
     exit_code_str = (app.buffer_manager.get_script_var('TOOL_DISPATCH_EXIT_CODE') or "0") if hasattr(app, "buffer_manager") else "0"
     is_success = str(exit_code_str) == "0" and not (result_str or "").startswith("Error:")
 
-    status_icon = "✔" if is_success else "✖"
     status_label = "SUCCESS" if is_success else "FAILED / ERROR"
 
     print("\n" + "=" * 80)
-    print(f"{status_icon} TOOL RESCUE {status_label}: {tool_name} ({chars_cnt} chars, {lines_cnt} lines, {kb_size:.1f} KB)")
+    print(f"TOOL RESCUE {status_label}: {tool_name} ({chars_cnt} chars, {lines_cnt} lines, {kb_size:.1f} KB)")
     print("=" * 80)
     if preview_snippet:
         print(preview_snippet)

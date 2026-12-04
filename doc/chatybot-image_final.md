@@ -33,7 +33,7 @@ Add image support to chatybot with two phases:
 
 ## Vendor Support Analysis
 
-### ✅ **Fully Support OpenAI Image Format**
+### **Fully Support OpenAI Image Format**
 1. **OpenAI** (`api.openai.com`) - Native support
 2. **Mistral** (`mistral.ai`) - Supports OpenAI-compatible image URLs
 3. **Google Gemini** (`generativelanguage.googleapis.com/v1beta/openai/`) - OpenAI-compatible endpoint
@@ -42,7 +42,7 @@ Add image support to chatybot with two phases:
 6. **Bytez** (`api.bytez.com`) - OpenAI-compatible
 7. **NVIDIA NIM** (`integrate.api.nvidia.com`) - Supports multimodal with OpenAI format
 
-### ⚠️ **Requires Testing**
+### **Requires Testing**
 1. **Ollama** (`localhost:11434/v1`) - Ollama 0.17+ supports OpenAI-compatible `/chat/completions` with images
    - Requires vision-enabled model (e.g., `llava`, `bakllava`)
    - Format: `{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,..."}}`
@@ -244,13 +244,13 @@ Text-to-image generation uses different API endpoints than chat completions. Thi
 
 | Vendor | Endpoint | Models | Status |
 |--------|----------|--------|--------|
-| OpenAI | `/images/generations` | DALL-E 2, DALL-E 3 | ✅ Requires separate API key |
-| Mistral | `/images/generations` | Flux-dev, Flux-schnell | ✅ OpenAI-compatible endpoint |
-| Google | `/images:generate` | Imagen | ⚠️ Different endpoint format |
-| Ollama | `/api/generate` | Stable Diffusion | ✅ Local, no API key |
-| llama.cpp | Custom | Stable Diffusion | ⚠️ Depends on server implementation |
-| OpenRouter | `/images/generations` | Various | ✅ Via OpenAI-compatible |
-| Stability | `/v1/generation` | Stable Diffusion | ❌ Different API |
+| OpenAI | `/images/generations` | DALL-E 2, DALL-E 3 | Requires separate API key |
+| Mistral | `/images/generations` | Flux-dev, Flux-schnell | OpenAI-compatible endpoint |
+| Google | `/images:generate` | Imagen | Different endpoint format |
+| Ollama | `/api/generate` | Stable Diffusion | Local, no API key |
+| llama.cpp | Custom | Stable Diffusion | Depends on server implementation |
+| OpenRouter | `/images/generations` | Various | Via OpenAI-compatible |
+| Stability | `/v1/generation` | Stable Diffusion | Different API |
 
 ### New Configuration Section
 
@@ -1256,8 +1256,8 @@ assert bm.image_banks["imagebank1"] == ""
 ## Dependencies
 
 ### Required (already available)
-- `base64` - Standard library ✓
-- `pathlib` - Standard library ✓
+- `base64` - Standard library
+- `pathlib` - Standard library
 
 ### Optional (for enhanced features)
 - `python-magic` - Better MIME type detection (fallback: file extension)
@@ -1271,15 +1271,15 @@ assert bm.image_banks["imagebank1"] == ""
 
 | Vendor | OpenAI-Compatible | Vision Support | Image Support Status |
 |--------|-------------------|----------------|---------------------|
-| OpenAI | ✅ Yes | ✅ Yes | ✅ Works |
-| Mistral | ✅ Yes | ✅ Yes | ✅ Works |
-| Google Gemini | ✅ Yes | ✅ Yes | ✅ Works |
-| OpenRouter | ✅ Yes | ✅ Some models | ✅ Works (with vision models) |
-| PublicAI | ✅ Yes | ✅ Some models | ✅ Works (with vision models) |
-| Bytez | ✅ Yes | ✅ Some models | ✅ Works (with vision models) |
-| NVIDIA NIM | ✅ Yes | ✅ Yes | ✅ Works |
-| Ollama | ✅ Yes | ✅ Some models | ⚠️ Works (needs vision model) |
-| llama.cpp | ⚠️ Depends | ⚠️ Depends | ❌ Uncertain (needs testing) |
+| OpenAI | Yes | Yes | Works |
+| Mistral | Yes | Yes | Works |
+| Google Gemini | Yes | Yes | Works |
+| OpenRouter | Yes | Some models | Works (with vision models) |
+| PublicAI | Yes | Some models | Works (with vision models) |
+| Bytez | Yes | Some models | Works (with vision models) |
+| NVIDIA NIM | Yes | Yes | Works |
+| Ollama | Yes | Some models | Works (needs vision model) |
+| llama.cpp | Depends | Depends | Uncertain (needs testing) |
 
 ---
 
@@ -1298,15 +1298,15 @@ assert bm.image_banks["imagebank1"] == ""
 
 | Vendor | Model to Test | Vision Model Available? | Expected Result |
 |--------|---------------|------------------------|-----------------|
-| OpenAI | gpt-4o | ✅ Yes | ✅ Should work |
-| Mistral | mistral-large-2512 | ✅ Yes | ✅ Should work |
-| Google | gemini-2.5-flash | ✅ Yes | ✅ Should work |
-| OpenRouter | meta-llama/llama-3.3-70b-instruct | ⚠️ Check vision | ⚠️ Depends on model |
-| PublicAI | utter-project/EuroLLM-22B | ❌ Likely not | ❌ May fail gracefully |
-| Bytez | Qwen/Qwen2.5-3B | ⚠️ Check vision | ⚠️ Depends on model |
-| NVIDIA | nvidia/nemotron-nano-12b-v2-vl | ✅ Yes | ✅ Should work |
-| Ollama | llava | ✅ Yes | ✅ Should work with llava model |
-| llama.cpp | Custom vision model | ⚠️ Unlikely | ❌ Probably fails |
+| OpenAI | gpt-4o | Yes | Should work |
+| Mistral | mistral-large-2512 | Yes | Should work |
+| Google | gemini-2.5-flash | Yes | Should work |
+| OpenRouter | meta-llama/llama-3.3-70b-instruct | Check vision | Depends on model |
+| PublicAI | utter-project/EuroLLM-22B | Likely not | May fail gracefully |
+| Bytez | Qwen/Qwen2.5-3B | Check vision | Depends on model |
+| NVIDIA | nvidia/nemotron-nano-12b-v2-vl | Yes | Should work |
+| Ollama | llava | Yes | Should work with llava model |
+| llama.cpp | Custom vision model | Unlikely | Probably fails |
 
 ---
 

@@ -6,13 +6,13 @@ This document provides a detailed analysis of test coverage for the Chatybot app
 
 ## Modules Coverage Summary
 
-### ✅ Tested Modules (4/8 - 50%)
+### Tested Modules (4/8 - 50%)
 - `buffer_manager.py` - 100% coverage
 - `config_manager.py` - 100% coverage  
 - `extract_code.py` - 100% coverage
 - `logging_manager.py` - 100% coverage
 
-### ❌ Untested Modules (4/8 - 50%)
+### Untested Modules (4/8 - 50%)
 - `chatybot_app.py` - 0% coverage
 - `chatydb.py` - 0% coverage
 - `main.py` - 0% coverage
@@ -25,17 +25,17 @@ This document provides a detailed analysis of test coverage for the Chatybot app
 
 | Function | Tested | Test Name |
 |----------|--------|-----------|
-| `load_file_to_buffer` | ✅ | `test_load_file_to_buffer` |
-| `clear_file_buffer` | ✅ | `test_clear_file_buffer` |
-| `show_file_buffer` | ✅ | `test_show_file_buffer` |
-| `load_file_to_bank` | ✅ | `test_load_file_to_bank` |
-| `clear_file_bank` | ✅ | `test_clear_file_bank` |
-| `show_file_bank` | ✅ | `test_show_file_bank` |
-| `set_script_var` | ✅ | `test_set_script_var` |
-| `replace_placeholders` | ✅ | `test_replace_placeholders` |
-| `show_memory_usage` | ✅ | `test_show_memory_usage` |
-| `dump_variables` | ✅ | `test_dump_variables_all` |
-| `__init__` | ✅ | `test_initialization` |
+| `load_file_to_buffer` | | `test_load_file_to_buffer` |
+| `clear_file_buffer` | | `test_clear_file_buffer` |
+| `show_file_buffer` | | `test_show_file_buffer` |
+| `load_file_to_bank` | | `test_load_file_to_bank` |
+| `clear_file_bank` | | `test_clear_file_bank` |
+| `show_file_bank` | | `test_show_file_bank` |
+| `set_script_var` | | `test_set_script_var` |
+| `replace_placeholders` | | `test_replace_placeholders` |
+| `show_memory_usage` | | `test_show_memory_usage` |
+| `dump_variables` | | `test_dump_variables_all` |
+| `__init__` | | `test_initialization` |
 
 **Edge Cases Covered:**
 - Invalid bank numbers
@@ -49,11 +49,11 @@ This document provides a detailed analysis of test coverage for the Chatybot app
 
 | Function | Tested | Test Name |
 |----------|--------|-----------|
-| `load_config` | ✅ | `test_load_config_valid` |
-| `get_model_config` | ✅ | `test_get_model_config_valid` |
-| `set_active_model` | ✅ | `test_set_active_model_valid` |
-| `list_models` | ✅ | `test_list_models` |
-| `__init__` | ✅ | `test_initialization` |
+| `load_config` | | `test_load_config_valid` |
+| `get_model_config` | | `test_get_model_config_valid` |
+| `set_active_model` | | `test_set_active_model_valid` |
+| `list_models` | | `test_list_models` |
+| `__init__` | | `test_initialization` |
 
 **Edge Cases Covered:**
 - Invalid TOML format
@@ -66,10 +66,10 @@ This document provides a detailed analysis of test coverage for the Chatybot app
 
 | Function | Tested | Test Name |
 |----------|--------|-----------|
-| `is_code_file` | ✅ | `test_is_code_file_python` |
-| `extract_code_blocks` | ✅ | `test_extract_code_blocks_markdown` |
-| `process_file` | ✅ | `test_process_file_code_file` |
-| `main` | ⚠️ | Indirectly tested via process_file |
+| `is_code_file` | | `test_is_code_file_python` |
+| `extract_code_blocks` | | `test_extract_code_blocks_markdown` |
+| `process_file` | | `test_process_file_code_file` |
+| `main` | | Indirectly tested via process_file |
 
 **Edge Cases Covered:**
 - Python files vs markdown files
@@ -83,11 +83,11 @@ This document provides a detailed analysis of test coverage for the Chatybot app
 
 | Function | Tested | Test Name |
 |----------|--------|-----------|
-| `start_logging` | ✅ | `test_start_logging` |
-| `stop_logging` | ✅ | `test_stop_logging` |
-| `format_datetime` | ✅ | `test_format_datetime` |
-| `log_message` | ✅ | `test_log_message_active` |
-| `__init__` | ✅ | `test_initialization` |
+| `start_logging` | | `test_start_logging` |
+| `stop_logging` | | `test_stop_logging` |
+| `format_datetime` | | `test_format_datetime` |
+| `log_message` | | `test_log_message_active` |
+| `__init__` | | `test_initialization` |
 
 **Edge Cases Covered:**
 - Multiple logging sessions
@@ -185,17 +185,17 @@ Untested Functions:
 ## Test Quality Assessment
 
 ### Strengths
-- ✅ Excellent coverage of core utility modules
-- ✅ Comprehensive edge case testing
-- ✅ Good isolation between tests
-- ✅ Proper use of pytest fixtures
-- ✅ Clean test organization and naming
+- Excellent coverage of core utility modules
+- Comprehensive edge case testing
+- Good isolation between tests
+- Proper use of pytest fixtures
+- Clean test organization and naming
 
 ### Areas for Improvement
-- ❌ No coverage of main application modules
-- ❌ No database functionality testing
-- ❌ Limited integration testing
-- ❌ No performance or stress testing
+- No coverage of main application modules
+- No database functionality testing
+- Limited integration testing
+- No performance or stress testing
 
 ## Conclusion
 

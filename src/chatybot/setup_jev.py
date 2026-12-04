@@ -35,7 +35,7 @@ def _check_and_prompt_api_key() -> str | None:
 
     if key:
         masked = f"{key[:6]}...{key[-4:]}" if len(key) > 10 else "********"
-        print(f"✓ Found OPENROUTER_API_KEY: {masked}")
+        print(f"Found OPENROUTER_API_KEY: {masked}")
         return key
 
     print("\n[!] OPENROUTER_API_KEY is not set.")
@@ -53,10 +53,10 @@ def _check_and_prompt_api_key() -> str | None:
         with open(GLOBAL_ENV_FILE, "a", encoding="utf-8") as f:
             f.write(f'\n# Jev Security Policy Engine Key\nOPENROUTER_API_KEY="{sanitized_key}"\n')
         os.environ["OPENROUTER_API_KEY"] = entered
-        print(f"✓ Saved OPENROUTER_API_KEY to {GLOBAL_ENV_FILE}")
+        print(f"Saved OPENROUTER_API_KEY to {GLOBAL_ENV_FILE}")
         return entered
 
-    print("⚠️  Continuing without setting OPENROUTER_API_KEY now.")
+    print("Continuing without setting OPENROUTER_API_KEY now.")
     print("   Make sure to export OPENROUTER_API_KEY before running Chatybot with Jev.")
     return None
 
@@ -68,16 +68,16 @@ def _seed_files() -> None:
     if not DEFAULT_CONFIG_PATH.exists():
         if BUNDLED_SECURITY_TOML.exists():
             shutil.copy2(BUNDLED_SECURITY_TOML, DEFAULT_CONFIG_PATH)
-            print(f"✓ Seeded {DEFAULT_CONFIG_PATH}")
+            print(f"Seeded {DEFAULT_CONFIG_PATH}")
     else:
-        print(f"✓ Existing config found at {DEFAULT_CONFIG_PATH}")
+        print(f"Existing config found at {DEFAULT_CONFIG_PATH}")
 
     if not DEFAULT_RUBRIC_PATH.exists():
         if BUNDLED_RUBRIC_TOML.exists():
             shutil.copy2(BUNDLED_RUBRIC_TOML, DEFAULT_RUBRIC_PATH)
-            print(f"✓ Seeded Jev rubric at {DEFAULT_RUBRIC_PATH}")
+            print(f"Seeded Jev rubric at {DEFAULT_RUBRIC_PATH}")
     else:
-        print(f"✓ Existing Jev rubric found at {DEFAULT_RUBRIC_PATH}")
+        print(f"Existing Jev rubric found at {DEFAULT_RUBRIC_PATH}")
 
     log_dir = Path("~/.config/chatybot/logs").expanduser()
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -159,7 +159,7 @@ redact_log     = true
 
     with open(DEFAULT_CONFIG_PATH, "w", encoding="utf-8") as f:
         f.write(content)
-    print(f"✓ Configured {DEFAULT_CONFIG_PATH} (engine = '{engine_val}')")
+    print(f"Configured {DEFAULT_CONFIG_PATH} (engine = '{engine_val}')")
 
 
 def _run_healthcheck() -> None:
@@ -184,12 +184,12 @@ def _run_healthcheck() -> None:
         print(f"  Result: Verdict = {dec_deny.verdict.value.upper()} ({dec_deny.reason})")
 
         if dec_deny.verdict == Verdict.DENY:
-            print("\n✓ Healthcheck PASSED: Security policy engine is working properly.")
+            print("\nHealthcheck PASSED: Security policy engine is working properly.")
         else:
-            print(f"\n⚠️  Healthcheck note: Protected path check returned {dec_deny.verdict.value.upper()}.")
+            print(f"\nHealthcheck note: Protected path check returned {dec_deny.verdict.value.upper()}.")
 
     except Exception as exc:
-        print(f"\n⚠️  Healthcheck warning: {exc}")
+        print(f"\nHealthcheck warning: {exc}")
         print("   If network or API key issues occurred, check OPENROUTER_API_KEY.")
 
 
