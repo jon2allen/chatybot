@@ -229,8 +229,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(f"  Config: {config_path}")
-    print("  Next:   chatybot          start chatting")
-    print("          chatybot-config   choose models")
+    cfg_flag = f" --config {config_path}" if args.config else ""
+    print(f"  Next:   chatybot{cfg_flag}          start chatting")
+    print(f"          chatybot-config{cfg_flag}   choose models")
     print("======================================================")
     return 0
 
