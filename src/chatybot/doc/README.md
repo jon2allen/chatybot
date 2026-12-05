@@ -159,6 +159,10 @@ pip install chatybot
 ```
 *(Or install from source with `git clone https://github.com/jon2allen/chatybot.git && cd chatybot && pip install -e .`)*
 
+> [!NOTE]
+> `pip` cannot execute code after installing a package, so provisioning is a one-time
+> manual step rather than part of the install. Run `chatybot-setup` after installing.
+
 ---
 
 ### **2. Set Your API Key(s)**
@@ -171,7 +175,21 @@ Choose any of the following methods to set your keys:
 #### **Method A: Interactive Setup Wizard (Fastest & Easiest)**
 Chatybot provides an interactive wizard that securely prompts for keys, masks credentials, and saves them to `.env` or your system environment:
 
-* **Cross-Platform (Linux, macOS, Windows)**:
+* **Full first-run setup (configuration, profiles, and keys)**:
+  ```bash
+  # Seeds chat_config.toml and the bundled profiles, then prompts for keys.
+  # Offers the optional Jev security policy engine as a final step.
+  chatybot --setup
+
+  # Or via the standalone tool:
+  chatybot-setup
+  ```
+  Use `chatybot-setup` when Chatybot itself will not start: it never loads
+  `chat_config.toml`, so it still works when that file is missing or malformed.
+  Add `--yes` to run unattended: files are seeded and a key is verified, but
+  nothing prompts. Existing configuration is merged, never overwritten.
+
+* **API keys only (Linux, macOS, Windows)**:
   ```bash
   # Run directly from the chatybot command:
   chatybot --setup-keys

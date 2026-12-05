@@ -4,6 +4,15 @@ All notable changes, release milestones, and version history for **Chatybot** ar
 
 December 4th, 2026 (v0.9.3)
 ---------------------------
+- **First-Run Setup Wizard (`--setup` / `chatybot-setup`)**:
+  - Added `src/chatybot/setup_wizard.py`, a provisioning wizard for fresh installs: seeds `chat_config.toml` and `tools_config.toml` from the packaged defaults (merging missing keys into existing files rather than overwriting them), copies the bundled profile presets, runs the API key wizard, and offers the Jev security wizard as an opt-in step.
+  - Added the `chatybot --setup` flag and a `chatybot-setup` console script (registered in `pyproject.toml`). `--setup` forwards `--config`, unrecognized arguments, and `-y`/`--auto-approve`, so `chatybot --setup -y` runs fully unattended.
+  - The wizard deliberately avoids importing `ChatybotApp`, so it still runs when `chat_config.toml` is missing or malformed, which is the case it exists to repair.
+  - `chatybot-setup` exits non-zero only when no API key resolves and the key wizard never ran; choosing the shell-profile or print-only options in the key wizard configures keys outside `.env` and is not treated as a failure.
+  - `.env` detection now parses files without mutating `os.environ`, and a project-local `.env` correctly takes precedence over `~/.config/chatybot/.env`.
+  - `profile_dir` is resolved after the configuration is seeded, so a fresh install reads the synced `tools_config.toml` instead of silently using the hardcoded fallback path.
+  - Documented the new command in the README Quick Start, noting that `pip` cannot run post-install code and provisioning is therefore a manual step.
+  - Added `test/test_setup_wizard.py` covering config and profile seeding, `.env` precedence, resolve-after-seed ordering, non-interactive mode, idempotency, and the `ChatybotApp`-free contract.
 - **`/help` Coverage for Script Constructs & Keyword Search Fixes**:
   - Fixed `/help <keyword>` returning "No commands found" for most keywords. `get_help_text` rewrote a bare query into slash-prefixed canonical form and then passed that rewritten string to the keyword filter, so no command name could match. `/help history`, `/help security` and `/help if` were all dead, while `/help set` appeared to work only because `/setvar` contains `/set`.
   - The "no commands found" message now echoes the query as typed instead of a slash-rewritten variant.
