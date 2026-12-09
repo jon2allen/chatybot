@@ -14,6 +14,7 @@ Protocol:
 
 import json
 import subprocess
+import sys
 from typing import Any
 from chatybot.security.base import BasePolicyEngine
 from chatybot.security.models import (
@@ -48,12 +49,17 @@ class StdioBinaryPolicyEngine(BasePolicyEngine):
     def _fail_safe_decision(self, reason: str) -> PolicyDecision:
         return PolicyDecision(verdict=self.fail_safe, reason=reason)
 
+    def _base_cmd(self) -> list[str]:
+        if sys.platform == "win32" and self.binary_path.lower().endswith(".py"):
+            return [sys.executable, self.binary_path] + self.args
+        return [self.binary_path] + self.args
+
     def evaluate(self, request: PolicyRequest) -> PolicyDecision:
         if self.debug and "debug" not in request.context:
             request.context["debug"] = True
 
         payload = request.to_dict()
-        cmd = [self.binary_path] + self.args
+        cmd = self._base_cmd()
         if self.debug and "--debug" not in cmd and "-d" not in cmd:
             cmd.append("--debug")
 
@@ -159,7 +165,7 @@ class StdioBinaryPolicyEngine(BasePolicyEngine):
         """
         if self._banner_cache is not None:
             return self._banner_cache
-        cmd = [self.binary_path] + self.args + ["--banner"]
+        cmd = self._base_cmd() + ["--banner"]
         try:
             proc = subprocess.run(
                 cmd,

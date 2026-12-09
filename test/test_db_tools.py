@@ -16,6 +16,17 @@ from src.chatybot.tinydb1.corpus_manager import CorpusManager
 from src.chatybot.tools.db_tools import db_get, db_list, db_search, db_summary
 
 
+def _cleanup_db(tmp_path: str) -> None:
+    if getattr(chatydb, "_manager", None) is not None:
+        try:
+            chatydb._manager.db.close()
+        except Exception:
+            pass
+        chatydb._manager = None
+    if os.path.exists(tmp_path):
+        os.unlink(tmp_path)
+
+
 class TestDbSearch:
     """Test suite for db_search tool"""
 
@@ -55,7 +66,7 @@ class TestDbSearch:
             assert result["total_matches"] == 1
             assert result["results"][0]["name"] == "Pasta Recipe"
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_search_by_name(self):
         """Search matches name field"""
@@ -69,7 +80,7 @@ class TestDbSearch:
             assert result["total_matches"] == 1
             assert result["results"][0]["name"] == "Beef Recipe"
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_search_by_metadata(self):
         """Search matches metadata values"""
@@ -83,7 +94,7 @@ class TestDbSearch:
             assert result["total_matches"] == 1
             assert result["results"][0]["name"] == "Pasta Recipe"
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_search_wildcard_lists_all(self):
         """Wildcard query returns all items"""
@@ -96,7 +107,7 @@ class TestDbSearch:
             result = db_search("*")
             assert result["total_matches"] == 3
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_search_default_omitted_query(self):
         """Omitting query defaults to wildcard and returns all items"""
@@ -109,7 +120,7 @@ class TestDbSearch:
             result = db_search()
             assert result["total_matches"] == 3
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_search_active_db_env_fallback(self):
         """Active db resolves via CHATYBOT_ACTIVE_DB env var"""
@@ -126,7 +137,7 @@ class TestDbSearch:
                 result = db_search()
                 assert result["total_matches"] == 3
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_search_no_matches(self):
         """Search with no matches returns empty results"""
@@ -140,7 +151,7 @@ class TestDbSearch:
             assert result["total_matches"] == 0
             assert result["results"] == []
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_search_no_database(self):
         """Search without an active database returns error"""
@@ -160,7 +171,7 @@ class TestDbSearch:
             assert result["returned"] == 2
             assert len(result["results"]) == 2
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_search_content_preview_truncated(self):
         """Content preview is truncated to 500 chars"""
@@ -177,7 +188,7 @@ class TestDbSearch:
             assert result["results"][0]["content_length"] == 1000
             assert len(result["results"][0]["content_preview"]) == 500
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_search_case_insensitive(self):
         """Search is case-insensitive"""
@@ -190,7 +201,7 @@ class TestDbSearch:
             result = db_search("PASTA")
             assert result["total_matches"] == 1
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_search_full_content(self):
         """full_content=True returns full content instead of preview"""
@@ -209,7 +220,7 @@ class TestDbSearch:
             assert result["results"][0]["content"] == long_content
             assert result["results"][0]["content_length"] == 1000
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
 
 class TestDbGet:
@@ -248,7 +259,7 @@ class TestDbGet:
             assert result["content_length"] == len("This is the full text.")
             assert result["metadata"]["author"] == "Alice"
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_db_get_active_db_env_fallback(self):
         """db_get uses CHATYBOT_ACTIVE_DB env var when db_name is omitted"""
@@ -269,7 +280,7 @@ class TestDbGet:
                 assert result["id"] == doc_id
                 assert result["content"] == "Full content X"
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_db_get_not_found(self):
         """db_get returns error when item_id doesn't exist"""
@@ -285,7 +296,7 @@ class TestDbGet:
             assert "error" in result
             assert "9999 not found" in result["error"]
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_db_get_invalid_id(self):
         """db_get returns error for non-integer id"""
@@ -300,7 +311,7 @@ class TestDbGet:
             assert "error" in result
             assert "Must be an integer" in result["error"]
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_db_get_no_database(self):
         """db_get returns error when no database selected"""
@@ -403,7 +414,7 @@ class TestDbSummary:
             assert "stripped" in output
             assert "120" in output
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_db_summary_json_format(self):
         """db_summary returns structured JSON when format='json'"""
@@ -422,7 +433,7 @@ class TestDbSummary:
             assert res["items"][1]["thinking_tokens"] == 120
             assert res["items"][2]["thinking"] == "stripped"
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_db_summary_range_filtering(self):
         """db_summary filters items by start-end range"""
@@ -440,7 +451,7 @@ class TestDbSummary:
             assert res_single["total_matched"] == 1
             assert res_single["items"][0]["id"] == 3
         finally:
-            os.unlink(tmp_path)
+            _cleanup_db(tmp_path)
 
     def test_db_tools_suppress_stdout_noise(self, tmp_path, monkeypatch, capsys):
         """Test that set_db(quiet=True) and model tools do not print 'Database set to' to stdout."""

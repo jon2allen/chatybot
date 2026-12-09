@@ -11,6 +11,17 @@ import src.chatybot.chatydb as chatydb
 from src.chatybot.tinydb1.corpus_manager import CorpusManager
 
 
+def _cleanup_db(tmp_path: str) -> None:
+    if getattr(chatydb, "_manager", None) is not None:
+        try:
+            chatydb._manager.db.close()
+        except Exception:
+            pass
+        chatydb._manager = None
+    if os.path.exists(tmp_path):
+        os.unlink(tmp_path)
+
+
 class TestChatyDB:
     """Test suite for ChatyDB and metadata search"""
 
@@ -79,7 +90,7 @@ class TestChatyDB:
 
         finally:
             if os.path.exists(tmp_path):
-                os.unlink(tmp_path)
+                _cleanup_db(tmp_path)
 
     def test_dblog_with_thinking(self):
         """Test dblog with include_thinking=True logs thinking_content and thinking_tokens."""
@@ -119,7 +130,7 @@ class TestChatyDB:
 
         finally:
             if os.path.exists(tmp_path):
-                os.unlink(tmp_path)
+                _cleanup_db(tmp_path)
 
     def test_dblog_default_strips_thinking(self):
         """Test dblog without thinking argument strips thinking tags from content."""
@@ -158,7 +169,7 @@ class TestChatyDB:
 
         finally:
             if os.path.exists(tmp_path):
-                os.unlink(tmp_path)
+                _cleanup_db(tmp_path)
 
     def test_backup_db_creation_and_rotation(self, tmp_path):
         """Test that _backup_db creates snapshots and prunes older ones when exceeding max_backups."""
