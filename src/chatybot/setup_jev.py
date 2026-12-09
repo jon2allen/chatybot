@@ -125,7 +125,7 @@ def _configure_security_toml(mode: str) -> None:
 
     # 2. Ensure [jev] section is active (replace or add)
     jev_block = f"""[jev]
-rubric_path       = "{DEFAULT_RUBRIC_PATH}"
+rubric_path       = "{DEFAULT_RUBRIC_PATH.as_posix()}"
 model             = "typesafe/jev-1.13"
 timeout_seconds   = 2.5
 on_error          = "auto"

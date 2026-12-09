@@ -1331,20 +1331,24 @@ def test_p1_chatybot_exec_wrapper_prefixes_and_env_vars():
 
 
 def test_p1_symlink_path_traversal_prevention(tmp_path):
-    """Verify that symlinks pointing to denied directories (/etc) or security policy files are resolved and denied."""
-    # Create symlink pointing to /etc
-    symlink_dir = tmp_path / "link_to_etc"
+    """Verify that symlinks pointing to denied directories or security policy files are resolved and denied."""
+    protected_dir = tmp_path / "protected_dir"
+    protected_dir.mkdir()
+    (protected_dir / "passwd").write_text("root:x:0:0")
+
+    # Create symlink pointing to protected_dir
+    symlink_dir = tmp_path / "link_to_protected"
     try:
-        os.symlink("/etc", symlink_dir)
+        os.symlink(protected_dir, symlink_dir, target_is_directory=True)
     except OSError:
         pytest.skip("Symlink creation not permitted in this environment")
 
     symlink_file = symlink_dir / "passwd"
 
     # 1. Builtin engine check
-    builtin_engine = BuiltinPolicyEngine(denied_paths=["/etc"])
+    builtin_engine = BuiltinPolicyEngine(denied_paths=[str(protected_dir)])
     dec = builtin_engine.evaluate(PolicyRequest(tool="read_file", parameters={"path": str(symlink_file)}))
-    assert dec.verdict == Verdict.DENY, f"Builtin failed to DENY symlink pointing into /etc: {dec}"
+    assert dec.verdict == Verdict.DENY, f"Builtin failed to DENY symlink pointing into protected_dir: {dec}"
     assert "Access to protected path" in dec.reason
 
     # 2. Symlink to security policy file
