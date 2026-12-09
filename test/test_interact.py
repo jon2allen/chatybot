@@ -41,7 +41,7 @@ class TestIsInteractive(unittest.TestCase):
         with patch("sys.stdin") as mock_stdin:
             mock_stdin.isatty.return_value = True
             mock_stdin.fileno.return_value = 0
-            with patch("os.getpgrp", return_value=100), patch("os.tcgetpgrp", return_value=100):
+            with patch("os.getpgrp", return_value=100, create=True), patch("os.tcgetpgrp", return_value=100, create=True):
                 self.assertTrue(_is_interactive(app))
 
     def test_background_process_blocks(self):
@@ -49,14 +49,14 @@ class TestIsInteractive(unittest.TestCase):
         with patch("sys.stdin") as mock_stdin:
             mock_stdin.isatty.return_value = True
             mock_stdin.fileno.return_value = 0
-            with patch("os.getpgrp", return_value=100), patch("os.tcgetpgrp", return_value=200):
+            with patch("os.getpgrp", return_value=100, create=True), patch("os.tcgetpgrp", return_value=200, create=True):
                 self.assertFalse(_is_interactive(app))
 
     def test_none_app_uses_stdin_only(self):
         with patch("sys.stdin") as mock_stdin:
             mock_stdin.isatty.return_value = True
             mock_stdin.fileno.return_value = 0
-            with patch("os.getpgrp", return_value=100), patch("os.tcgetpgrp", return_value=100):
+            with patch("os.getpgrp", return_value=100, create=True), patch("os.tcgetpgrp", return_value=100, create=True):
                 self.assertTrue(_is_interactive(None))
 
 
