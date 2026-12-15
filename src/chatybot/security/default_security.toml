@@ -110,6 +110,20 @@ dsl_rules = [
 ]
 
 # ------------------------------------------------------------------------------
+# Baseline Per-Tool Verdicts (override BuiltinPolicyEngine.DEFAULT_TOOL_RULES)
+# Read-only inspection tools that should never prompt for confirmation.
+# ------------------------------------------------------------------------------
+[builtin.rules]
+grep_search  = "allow"
+str_search   = "allow"
+calculate    = "allow"
+db_search    = "allow"
+db_get       = "allow"
+db_list      = "allow"
+db_summary   = "allow"
+decide_noul  = "allow"
+
+# ------------------------------------------------------------------------------
 # Baseline File System Path Restrictions (Always Denied)
 # ------------------------------------------------------------------------------
 [builtin.path_restrictions]
