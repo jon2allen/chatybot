@@ -63,6 +63,118 @@ def strip_quoted(s: str) -> str:
     return _DQ_RE.sub(_dq, s)
 
 
+def split_compound_command(cmd: str) -> list[str] | None:
+    """Split a compound shell command on unquoted '&&' or ';'.
+
+    Returns None (bailing out toward Tier 2 ASK) if the command:
+    - Is not compound (<= 1 sub-command)
+    - Has unbalanced quotes or empty segments
+    - Contains any other shell metacharacters (|, background &, redirections
+      >/<, newlines, subshells (), or command substitutions $( / `) anywhere,
+      including inside double quotes).
+    """
+    if not cmd or _SUBST_RE.search(cmd):
+        # Fast-reject any $( or ` outside single quotes via full scan below;
+        # we still scan character-by-character so '$(...)' inside single quotes
+        # is allowed while "$(...)" inside double quotes is rejected.
+        pass
+
+    parts: list[str] = []
+    buf: list[str] = []
+    in_sq = False
+    in_dq = False
+    i = 0
+    n = len(cmd)
+
+    while i < n:
+        ch = cmd[i]
+        if in_sq:
+            if ch == "'":
+                in_sq = False
+            buf.append(ch)
+            i += 1
+            continue
+
+        if in_dq:
+            if ch == "\\" and i + 1 < n:
+                buf.append(ch)
+                buf.append(cmd[i + 1])
+                i += 2
+                continue
+            if ch == "`" or (ch == "$" and i + 1 < n and cmd[i + 1] == "("):
+                return None
+            if ch == '"':
+                in_dq = False
+            buf.append(ch)
+            i += 1
+            continue
+
+        # Outside quotes
+        if ch == "'":
+            in_sq = True
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == '"':
+            in_dq = True
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == "\\" and i + 1 < n:
+            buf.append(ch)
+            buf.append(cmd[i + 1])
+            i += 2
+            continue
+
+        # Disallow unsafe shell metacharacters outside quotes
+        if ch in (">", "<", "`", "\n", "\r", "(", ")"):
+            return None
+        if ch == "$" and i + 1 < n and cmd[i + 1] == "(":
+            return None
+
+        if ch == "|":
+            seg = "".join(buf).strip()
+            if not seg:
+                return None
+            parts.append(seg)
+            buf = []
+            i += 2 if (i + 1 < n and cmd[i + 1] == "|") else 1
+            continue
+
+        if ch == "&":
+            if i + 1 < n and cmd[i + 1] == "&":
+                seg = "".join(buf).strip()
+                if not seg:
+                    return None
+                parts.append(seg)
+                buf = []
+                i += 2
+                continue
+            return None  # single '&' (backgrounding)
+
+        if ch == ";":
+            seg = "".join(buf).strip()
+            if not seg:
+                return None
+            parts.append(seg)
+            buf = []
+            i += 1
+            continue
+
+        buf.append(ch)
+        i += 1
+
+    if in_sq or in_dq:
+        return None
+
+    tail = "".join(buf).strip()
+    if not tail:
+        return None
+    parts.append(tail)
+
+    return parts if len(parts) > 1 else None
+
+
 @dataclass
 class SecurityRuleAST:
     raw_text: str

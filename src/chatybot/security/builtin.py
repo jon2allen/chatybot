@@ -15,7 +15,7 @@ from chatybot.security.models import (
     PolicyRequest,
     Verdict,
 )
-from chatybot.security.dsl import SecurityDSLParser, SecurityRuleAST
+from chatybot.security.dsl import SecurityDSLParser, SecurityRuleAST, split_compound_command
 from chatybot.security.secret_scanner import SecretScanner
 
 logger = logging.getLogger(__name__)
@@ -482,22 +482,50 @@ class BuiltinPolicyEngine(BasePolicyEngine):
                 return decision
 
         # Tier 2: Ask Rules (shell-aware: quoted metacharacters are literal to the shell)
-        for dsl_rule in self.ask_dsl_rules:
-            if dsl_rule.matches(request, shell_aware=True):
-                reason = dsl_rule.reason or f"Matched security DSL rule: '{dsl_rule.raw_text}'"
-                prompt_details = PolicyPromptDetails(
-                    title=f"Security Policy: {dsl_rule.action.value.upper()}",
-                    message=f"Action matched rule: '{dsl_rule.raw_text}'",
-                    risk_level="high" if tool == "run_command" else "medium",
-                )
-                decision = PolicyDecision(
-                    verdict=Verdict.ASK,
-                    reason=reason,
-                    prompt_details=prompt_details,
-                )
-                if self.debug:
-                    print(f"[Security Debug] [SPECIAL ASK] Tier 2 Rule: '{dsl_rule.raw_text}' -> {reason}")
-                return decision
+        matched_ask_rules = [
+            r for r in self.ask_dsl_rules if r.matches(request, shell_aware=True)
+        ]
+        if matched_ask_rules:
+            if (
+                tool == "run_command"
+                and all(r.operator == "contains" and r.value in ("&&", ";", "|") for r in matched_ask_rules)
+            ):
+                sub_cmds = split_compound_command(cmd)
+                if sub_cmds:
+                    sub_decisions = [
+                        self.evaluate(
+                            PolicyRequest(
+                                tool="run_command",
+                                parameters={"command": sub},
+                                context=request.context,
+                            )
+                        )
+                        for sub in sub_cmds
+                    ]
+                    if all(d.verdict == Verdict.ALLOW for d in sub_decisions):
+                        decision = PolicyDecision(
+                            verdict=Verdict.ALLOW,
+                            reason=f"All {len(sub_cmds)} chained sub-commands are permitted by policy.",
+                        )
+                        if self.debug:
+                            print(f"[Security Debug] [SPECIAL ACCEPT] Compound command verified -> {decision.reason}")
+                        return decision
+
+            dsl_rule = matched_ask_rules[0]
+            reason = dsl_rule.reason or f"Matched security DSL rule: '{dsl_rule.raw_text}'"
+            prompt_details = PolicyPromptDetails(
+                title=f"Security Policy: {dsl_rule.action.value.upper()}",
+                message=f"Action matched rule: '{dsl_rule.raw_text}'",
+                risk_level="high" if tool == "run_command" else "medium",
+            )
+            decision = PolicyDecision(
+                verdict=Verdict.ASK,
+                reason=reason,
+                prompt_details=prompt_details,
+            )
+            if self.debug:
+                print(f"[Security Debug] [SPECIAL ASK] Tier 2 Rule: '{dsl_rule.raw_text}' -> {reason}")
+            return decision
 
         # Tier 2.5: Multiline / newline command separation guard for run_command
         if tool == "run_command" and ("\n" in cmd or "\r" in cmd):

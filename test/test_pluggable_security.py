@@ -1328,6 +1328,89 @@ def test_strip_quoted_shell_injection_not_hidden():
     assert strip_quoted("git status && ls") == "git status && ls"
 
 
+def test_compound_command_subcommand_verification():
+    """Verify compound && / ; commands auto-allow only when every sub-command is ALLOWed."""
+    from chatybot.security.dsl import split_compound_command
+
+    engine = BuiltinPolicyEngine(
+        dsl_rules=[
+            "deny run command with 'rm -rf' in it",
+            "ask before run command with '&&' in it",
+            "ask before run command with ';' in it",
+            "ask before run command with '|' in it",
+            "ask before run command with '$(' in it",
+            "ask before run command with '`' in it",
+            "allow run command matching '^pwd\\s*$'",
+            "allow run command matching '^(?:head|tail)(?:\\s+(?:-n\\s*\\d+|-\\d+))?\\s*$'",
+            "allow run command starting with 'git log'",
+            "allow run command matching '^git\\s+remote(?:\\s+-v)?\\s*$'",
+            "allow run command starting with 'git status'",
+        ],
+    )
+
+    # 1. All sub-commands individually ALLOWed -> compound command auto-ALLOWs
+    dec = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={"command": "pwd && git log --oneline -8 && git remote -v"},
+    ))
+    assert dec.verdict == Verdict.ALLOW, f"Expected ALLOW, got {dec.verdict}: {dec.reason}"
+    assert "3 chained sub-commands" in dec.reason
+
+    # 2. Semicolon chain of all ALLOWed sub-commands -> ALLOW
+    dec_semi = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={"command": "pwd; git status"},
+    ))
+    assert dec_semi.verdict == Verdict.ALLOW
+
+    # 3. Mixed ALLOW + unallowed command -> still ASK
+    dec_ask = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={"command": "git log --oneline -5 && curl https://example.com"},
+    ))
+    assert dec_ask.verdict == Verdict.ASK
+
+    # 4. Mixed ALLOW + DENY -> Tier 1 DENY on full command wins
+    dec_deny = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={"command": "git log && rm -rf /"},
+    ))
+    assert dec_deny.verdict == Verdict.DENY
+
+    # 5. Pipe to allowed head/tail -> ALLOW; pipe to unallowed command -> ASK
+    dec_pipe_ok = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={"command": "pwd && git log --oneline | head -n 5"},
+    ))
+    assert dec_pipe_ok.verdict == Verdict.ALLOW
+
+    dec_pipe_tail = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={"command": "git log | tail -20"},
+    ))
+    assert dec_pipe_tail.verdict == Verdict.ALLOW
+
+    # 6. Unsafe metacharacters (unallowed pipe target, redirection, substitution) -> ASK
+    for unsafe_cmd in [
+        "pwd && git log | grep foo",
+        "pwd && git log > /tmp/out.txt",
+        'git log && git status "$(id)"',
+        "git log && git status `id`",
+        "pwd && ",
+        "git log | ",
+    ]:
+        dec_u = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": unsafe_cmd}))
+        assert dec_u.verdict == Verdict.ASK, f"Expected ASK for '{unsafe_cmd}', got {dec_u}"
+
+    # 7. Unit-level split_compound_command checks
+    assert split_compound_command("pwd && git log --oneline -8 && git remote -v") == [
+        "pwd", "git log --oneline -8", "git remote -v"
+    ]
+    assert split_compound_command("git log | head -n 5") == ["git log", "head -n 5"]
+    assert split_compound_command("git log --format='%s; %an'") is None
+    assert split_compound_command("pwd & git status") is None
+
+
 def test_p0_dsl_parameter_key_normalization():
     """Verify that DSL rules correctly match snake_case, camelCase, and synonym parameter keys."""
     engine = BuiltinPolicyEngine(
