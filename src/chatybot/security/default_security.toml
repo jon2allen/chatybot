@@ -104,6 +104,9 @@ dsl_rules = [
     "allow run command matching '^git\\s+-C\\s+\\S+\\s+(?:status|diff|log|show|rev-parse|ls-files)\\b' because 'read-only git inspection with -C is safe'",
     "allow run command matching '^pwd\\s*$' because 'printing working directory is safe'",
     "allow run command matching '^(?:head|tail)(?:\\s+(?:-n\\s*\\d+|-\\d+))?\\s*$' because 'piping output through head or tail with line counts is safe'",
+    "allow run command matching '^echo(?:\\s+(?:[\\w.,:;!?/+\\-=]+|\\x27[^\\x27]*\\x27|\\x22[^\\x22$`\\\\]*\\x22))*\\s*$' because 'plain echo without substitutions or redirects is safe'",
+    "allow run command matching '^ls\\b' because 'directory listing is read-only'",
+    "allow run command matching '^wc\\b' because 'counting lines/words/bytes is read-only'",
 
     # --- Directory Deletion & Modification ---
     "deny delete file in /var",
