@@ -34,11 +34,11 @@ def sent_prompts(app):
 async def run_script(app, script):
     with tempfile.NamedTemporaryFile(mode="w", suffix=".chatdsl", delete=False) as f:
         f.write(script)
-        f.flush()
-        try:
-            await app.execute_script(f.name)
-        finally:
-            os.unlink(f.name)
+        tmp_path = f.name
+    try:
+        await app.execute_script(tmp_path)
+    finally:
+        os.unlink(tmp_path)
 
 
 @pytest.mark.anyio

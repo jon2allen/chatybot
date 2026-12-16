@@ -342,8 +342,7 @@ class TestChatyDB:
             assert "What is A?" not in content
 
         finally:
-            if os.path.exists(tmp_path_file):
-                os.unlink(tmp_path_file)
+            _cleanup_db(tmp_path_file)
 
     def test_backup_before_write_only_records_on_success(self, monkeypatch):
         """Test that failed or skipped backup attempts do not mark the database as backed up."""

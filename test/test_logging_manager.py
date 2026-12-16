@@ -39,6 +39,7 @@ class TestLoggingManager:
         assert len(log_files) > 0
         
         # Clean up
+        manager.stop_logging()
         for log_file in log_files:
             os.unlink(log_file)
     
@@ -55,6 +56,7 @@ class TestLoggingManager:
         
         # Clean up
         log_files = [f for f in os.listdir('.') if f.startswith('chatybot.log.')]
+        manager.stop_logging()
         for log_file in log_files:
             os.unlink(log_file)
     

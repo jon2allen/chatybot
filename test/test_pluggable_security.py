@@ -783,7 +783,7 @@ def test_git_command_safeguards_and_chaining_defense(tmp_path):
 
     # 2. Compound/chained commands trigger ASK via Tier 2 chaining guards even if starting with git status
     for chained in [
-        "git status && ls",
+        "git status && whoami",
         "git status ; cat foo",
         "git status | grep bar",
         "git status $(echo hi)",
@@ -1342,6 +1342,11 @@ def test_compound_command_subcommand_verification():
             "ask before run command with '`' in it",
             "allow run command matching '^pwd\\s*$'",
             "allow run command matching '^(?:head|tail)(?:\\s+(?:-n\\s*\\d+|-\\d+))?\\s*$'",
+            "allow run command matching '^echo(?:\\s+(?:[\\w.,:;!?/+\\-=]+|\\x27[^\\x27]*\\x27|\\x22[^\\x22$`\\\\]*\\x22))*\\s*$'",
+            "allow run command matching '^ls\\b'",
+            "allow run command matching '^wc\\b'",
+            "allow run command starting with 'git show'",
+            "allow run command starting with 'git ls-files'",
             "allow run command starting with 'git log'",
             "allow run command starting with 'git rev-parse'",
             "allow run command matching '^git\\s+-C\\s+\\S+\\s+(?:status|diff|log|show|rev-parse|ls-files)\\b'",
@@ -1412,6 +1417,18 @@ def test_compound_command_subcommand_verification():
         parameters={"command": "git -C . show b5b45a59 --stat && git -C . show b5b45a59 -- src/json.h | head -200"},
     ))
     assert dec_git_c.verdict == Verdict.ALLOW
+
+    dec_echo = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={"command": "git show 487dad09 --stat && echo '---FULL DIFF---' && git show 487dad09"},
+    ))
+    assert dec_echo.verdict == Verdict.ALLOW
+
+    dec_ls_wc = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={"command": "ls -ld /tmp 2>/dev/null; echo '---'; ls -lt /tmp 2>/dev/null | head -10 && git ls-files | wc -l"},
+    ))
+    assert dec_ls_wc.verdict == Verdict.ALLOW
 
     # 7. Unsafe metacharacters (unallowed pipe target, real file redirection, substitution) -> ASK
     for unsafe_cmd in [
@@ -2552,7 +2569,7 @@ async def test_remember_refusals_within_tool_loop(tmp_path, monkeypatch):
     monkeypatch.setattr("asyncio.to_thread", mock_approve_then_decline)
 
     counter = tmp_path / "runs.txt"
-    cmd = f"echo run >> {counter}; echo 'Secret: ghp_1234567890abcdef1234567890abcdef'"
+    cmd = f"echo run >> {counter} && echo Secret: ghp_1234567890abcdef1234567890abcdef"
     call_bare = json.dumps({"tool": "run_command", "arguments": {"command": cmd}})
     call_wrapped = json.dumps({"tool": "run_command", "arguments": {"parameters": {"command": cmd}}})
 

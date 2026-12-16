@@ -415,7 +415,7 @@ def test_backup_unnamed_session_and_history_off():
         # Check that backup is located under sessions/, NOT directly under backups/
         backup_path = res.split("pre-edit backup saved: '")[1].split("'")[0]
         assert backup_path.startswith(session_root)
-        assert "/backups/" in backup_path
+        assert f"{os.sep}backups{os.sep}" in backup_path
         with open(backup_path, "r", encoding="utf-8") as bf:
             assert bf.read() == "initial text"
 
@@ -457,7 +457,8 @@ def test_get_relative_backup_target():
 
     # Standard POSIX absolute path
     posix_path = "/Users/jon/project/file.txt"
-    assert _get_relative_backup_target(posix_path) == "Users/jon/project/file.txt"
+    rel_posix = _get_relative_backup_target(posix_path).replace(os.sep, "/")
+    assert rel_posix.endswith("Users/jon/project/file.txt")
 
     # Windows-style path with drive letter
     win_path = "C:\\Users\\jon\\project\\file.txt"

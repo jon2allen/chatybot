@@ -519,6 +519,7 @@ optional = true
 
         env = os.environ.copy()
         env["HOME"] = str(fake_home)
+        env["USERPROFILE"] = str(fake_home)
 
         dispatcher = Path(__file__).resolve().parents[1] / "src" / "chatybot" / "dispatcher.py"
         proc = subprocess.run(

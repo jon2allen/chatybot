@@ -384,7 +384,7 @@ def test_manager_chain_config(tmp_path):
 engine = "chain"
 [chain]
 stages = [ {{ engine = "builtin", mode = "enforce" }}, {{ engine = "allow", mode = "shadow" }} ]
-log_path = "{log}"
+log_path = "{log.as_posix()}"
 ''')
     mgr = SecurityManager(config_path=str(cfg))
     assert isinstance(mgr.engine, ChainedPolicyEngine)
@@ -548,10 +548,10 @@ def test_manager_chain_builtin_enforce_jev_shadow(tmp_path, jev_key, monkeypatch
     cfg.write_text(f'''
 engine = "chain"
 [jev]
-rubric_path = "{rubric}"
+rubric_path = "{rubric.as_posix()}"
 [chain]
 stages = [ {{ engine = "builtin", mode = "enforce" }}, {{ engine = "jev", mode = "shadow" }} ]
-log_path = "{log}"
+log_path = "{log.as_posix()}"
 ''')
     mgr = SecurityManager(config_path=str(cfg))
     assert rubric.exists()  # seeded
@@ -712,11 +712,11 @@ def test_manager_stamps_request_id_and_records_outcomes(tmp_path, jev_key, monke
     cfg.write_text(f'''
 engine = "chain"
 [jev]
-rubric_path = "{tmp_path / 'r.toml'}"
-log_path = "{jev_log}"
+rubric_path = "{(tmp_path / 'r.toml').as_posix()}"
+log_path = "{jev_log.as_posix()}"
 [chain]
 stages = [ {{ engine = "builtin", mode = "enforce" }}, {{ engine = "jev", mode = "shadow" }} ]
-log_path = "{chain_log}"
+log_path = "{chain_log.as_posix()}"
 ''')
     mgr = SecurityManager(config_path=str(cfg))
     d1 = mgr.evaluate("run_command", {"command": "git reset --hard HEAD~1"}, {"interactive": True})
@@ -758,7 +758,7 @@ async def test_dispatch_records_ask_outcomes_in_chain_log(monkeypatch, tmp_path)
         'engine = "chain"\nfail_safe = "deny"\nnon_interactive_ask = "deny"\n'
         '[builtin]\ndefault_verdict = "ask"\n'
         f'[chain]\nstages = [ {{ engine = "builtin", mode = "enforce" }}, {{ engine = "allow", mode = "shadow" }} ]\n'
-        f'log_path = "{chain_log}"\n'
+        f'log_path = "{chain_log.as_posix()}"\n'
     )
     app = ChatybotApp(security_config_path=str(sec_cfg))
     app.initialize()
@@ -831,11 +831,11 @@ def test_jev_eval_from_log(tmp_path, jev_key, monkeypatch, capsys):
     cfg.write_text(f'''
 engine = "chain"
 [jev]
-rubric_path = "{tmp_path / 'r.toml'}"
-log_path = "{tmp_path / 'jev.jsonl'}"
+rubric_path = "{(tmp_path / 'r.toml').as_posix()}"
+log_path = "{(tmp_path / 'jev.jsonl').as_posix()}"
 [chain]
 stages = [ {{ engine = "builtin", mode = "enforce" }}, {{ engine = "jev", mode = "shadow" }} ]
-log_path = "{tmp_path / 'chain.jsonl'}"
+log_path = "{(tmp_path / 'chain.jsonl').as_posix()}"
 ''')
     mgr = SecurityManager(config_path=str(cfg))
     push = mgr.evaluate("run_command", {"command": "git push origin main"}, {"interactive": True})
@@ -916,8 +916,8 @@ def test_jev_from_log_approved_ask_candidate(tmp_path, jev_key, monkeypatch):
     cfg.write_text(f'''
 engine = "jev"
 [jev]
-rubric_path = "{rubric}"
-log_path = "{log}"
+rubric_path = "{rubric.as_posix()}"
+log_path = "{log.as_posix()}"
 ''')
     mgr = SecurityManager(config_path=str(cfg))
     mgr.engine.http_post = fake

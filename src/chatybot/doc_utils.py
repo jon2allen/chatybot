@@ -112,7 +112,7 @@ def list_docs(subpath: str = "") -> list[str]:
     results = []
     for item in target.rglob("*"):
         if item.is_file() and not item.name.startswith("."):
-            results.append(str(item.relative_to(get_doc_dir())))
+            results.append(item.relative_to(get_doc_dir()).as_posix())
     return sorted(results)
 
 
