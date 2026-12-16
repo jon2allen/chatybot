@@ -41,6 +41,27 @@ READ_TOOL_GROUP = frozenset({
     "read_file", "file_info", "grep_search", "read_url"
 })
 
+_SQ_RE = re.compile(r"'[^']*'")
+_DQ_RE = re.compile(r'"(?:[^"\\]|\\.)*"')
+_SUBST_RE = re.compile(r"\$\(|`")
+
+
+def strip_quoted(s: str) -> str:
+    """Blank out quoted regions for shell-aware ASK matching.
+
+    Single-quoted spans ('[^']*') are fully literal in POSIX shells, so their
+    contents are replaced with ''. Double-quoted spans are blanked only when
+    they contain no command substitution: $(...) and `...` still execute
+    inside double quotes, so those spans are kept raw and fail toward ASK.
+    """
+    s = _SQ_RE.sub("''", s)
+
+    def _dq(m: re.Match) -> str:
+        span = m.group(0)
+        return span if _SUBST_RE.search(span) else '""'
+
+    return _DQ_RE.sub(_dq, s)
+
 
 @dataclass
 class SecurityRuleAST:
@@ -69,7 +90,7 @@ class SecurityRuleAST:
         reason_desc = f", reason='{self.reason}'" if self.reason else ""
         return f"action={action_name}, tool={self.tool or '*'}, match=({match_desc}){reason_desc}"
 
-    def matches(self, request: PolicyRequest) -> bool:
+    def matches(self, request: PolicyRequest, shell_aware: bool = False) -> bool:
         req_tool = (request.tool or "").strip().lower()
         rule_tool = (self.tool or "").strip().lower()
 
@@ -179,6 +200,8 @@ class SecurityRuleAST:
             return results
 
         candidate_values = extract_values(params, self.param_name)
+        if shell_aware and req_tool == "run_command":
+            candidate_values = [strip_quoted(v) for v in candidate_values]
         # If output is present (e.g. read_file output or post-execution tool egress), include it
         if request.output:
             target_clean = self.param_name.lower().replace("_", "").replace("-", "")

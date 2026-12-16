@@ -481,9 +481,9 @@ class BuiltinPolicyEngine(BasePolicyEngine):
                     print(f"[Security Debug] [SPECIAL DENY] Tier 1 Rule: '{dsl_rule.raw_text}' -> {reason}")
                 return decision
 
-        # Tier 2: Ask Rules (Check all ASK DSL rules)
+        # Tier 2: Ask Rules (shell-aware: quoted metacharacters are literal to the shell)
         for dsl_rule in self.ask_dsl_rules:
-            if dsl_rule.matches(request):
+            if dsl_rule.matches(request, shell_aware=True):
                 reason = dsl_rule.reason or f"Matched security DSL rule: '{dsl_rule.raw_text}'"
                 prompt_details = PolicyPromptDetails(
                     title=f"Security Policy: {dsl_rule.action.value.upper()}",

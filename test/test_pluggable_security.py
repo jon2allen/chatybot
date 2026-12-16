@@ -1231,6 +1231,103 @@ def test_p0_command_whitespace_and_flag_evasion():
         assert dec.verdict == Verdict.DENY, f"Failed to DENY command '{cmd}': {dec}"
 
 
+def test_tier2_ask_rules_shell_aware_quoted_metacharacters():
+    """Tier 2 ASK rules strip quoted content before matching; Tier 1 DENY stays raw."""
+    from chatybot.security.dsl import SecurityDSLParser
+
+    engine = BuiltinPolicyEngine(
+        dsl_rules=[
+            "ask before run command with ';' in it",
+            "ask before run command with '&&' in it",
+            "allow run command starting with 'git log'",
+            "deny run command with 'rm -rf' in it",
+        ],
+    )
+
+    # 1. Quoted ';' inside a double-quoted argument is literal to the shell ->
+    #    Tier 2 must not fire; Tier 3 allow wins
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": 'git log --format="%s; %an"'}))
+    assert dec.verdict == Verdict.ALLOW, f"Expected ALLOW, got {dec.verdict}: {dec.reason}"
+
+    # 2. Single-quoted ';' likewise
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": "git log --format='%s; %an'"}))
+    assert dec.verdict == Verdict.ALLOW, f"Expected ALLOW, got {dec.verdict}: {dec.reason}"
+
+    # 3. Real shell separator still triggers Tier 2 ASK
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": "git log; ls -la"}))
+    assert dec.verdict == Verdict.ASK
+    assert "Matched security DSL rule" in dec.reason
+
+    # 4. Quoted '&&' in an argument falls through to Tier 4 baseline ASK (not Tier 2)
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": 'echo "a && b"'}))
+    assert dec.verdict == Verdict.ASK
+    assert "requires user confirmation" in dec.reason
+
+    # 5. Real '&&' still triggers Tier 2
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": "ls && echo done"}))
+    assert dec.verdict == Verdict.ASK
+    assert "Matched security DSL rule" in dec.reason
+
+    # 6. Unbalanced quote -> raw fallback -> Tier 2 still fires (fail toward ASK)
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": 'echo "unbalanced; ls'}))
+    assert dec.verdict == Verdict.ASK
+    assert "Matched security DSL rule" in dec.reason
+
+    # 7. Tier 1 DENY stays raw: quoted 'rm -rf' is still denied
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": 'echo "rm -rf /tmp/x"'}))
+    assert dec.verdict == Verdict.DENY
+    assert "rm -rf" in dec.reason
+
+    # 8. AST-level: shell_aware flag behavior and run_command-only gate
+    rule = SecurityDSLParser.parse_rule("ask before run command with ';' in it")
+    req = PolicyRequest(tool="run_command", parameters={"command": 'echo "a; b"'})
+    assert rule.matches(req) is True                       # raw default still matches
+    assert rule.matches(req, shell_aware=True) is False   # shell-aware strips it
+    any_rule = SecurityDSLParser.parse_rule("ask any tool with ';' in it")
+    req_read = PolicyRequest(tool="read_file", parameters={"path": "a;b.txt"})
+    assert any_rule.matches(req_read, shell_aware=True) is True  # flag is run_command-only
+
+
+def test_strip_quoted_shell_injection_not_hidden():
+    """Command substitution in double quotes and POSIX single-quote rules must not hide operators."""
+    from chatybot.security.dsl import strip_quoted
+
+    engine = BuiltinPolicyEngine(
+        dsl_rules=[
+            "ask before run command with ';' in it",
+            "ask before run command with '$(' in it",
+            "ask before run command with '`' in it",
+            "allow run command starting with 'git log'",
+        ],
+    )
+
+    # 1. $(...) inside double quotes executes in POSIX shells -> span kept raw -> Tier 2 ASK
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": 'git log --format="$(id; whoami)"'}))
+    assert dec.verdict == Verdict.ASK, f"Expected ASK, got {dec.verdict}: {dec.reason}"
+    assert "Matched security DSL rule" in dec.reason
+
+    # 2. Backticks inside double quotes execute -> span kept raw -> Tier 2 ASK
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": 'git log --format="`id`"}'}))
+    assert dec.verdict == Verdict.ASK
+    assert "Matched security DSL rule" in dec.reason
+
+    # 3. Backslash is literal inside single quotes: 'a\'; id' closes at the second quote
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": "echo 'a\\'; id"}))
+    assert dec.verdict == Verdict.ASK
+    assert "Matched security DSL rule" in dec.reason
+
+    # 4. Positive control: quoted ';' without substitution is still stripped -> Tier 3 ALLOW
+    dec = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": 'git log --format="%s; %an"'}))
+    assert dec.verdict == Verdict.ALLOW
+
+    # 5. Unit-level strip_quoted checks
+    assert strip_quoted('git commit -m "fix; update"') == 'git commit -m ""'
+    assert strip_quoted('echo "$(id)"') == 'echo "$(id)"'
+    assert strip_quoted('echo "`id`"') == 'echo "`id`"'
+    assert strip_quoted("echo 'a\\'; id") == "echo ''; id"
+    assert strip_quoted("git status && ls") == "git status && ls"
+
+
 def test_p0_dsl_parameter_key_normalization():
     """Verify that DSL rules correctly match snake_case, camelCase, and synonym parameter keys."""
     engine = BuiltinPolicyEngine(
