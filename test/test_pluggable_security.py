@@ -1343,6 +1343,8 @@ def test_compound_command_subcommand_verification():
             "allow run command matching '^pwd\\s*$'",
             "allow run command matching '^(?:head|tail)(?:\\s+(?:-n\\s*\\d+|-\\d+))?\\s*$'",
             "allow run command starting with 'git log'",
+            "allow run command starting with 'git rev-parse'",
+            "allow run command matching '^git\\s+-C\\s+\\S+\\s+(?:status|diff|log|show|rev-parse|ls-files)\\b'",
             "allow run command matching '^git\\s+remote(?:\\s+-v)?\\s*$'",
             "allow run command starting with 'git status'",
         ],
@@ -1390,10 +1392,33 @@ def test_compound_command_subcommand_verification():
     ))
     assert dec_pipe_tail.verdict == Verdict.ALLOW
 
-    # 6. Unsafe metacharacters (unallowed pipe target, redirection, substitution) -> ASK
+    # 6. Benign redirects (2>/dev/null, 2>&1, >/dev/null, </dev/null) -> stripped & ALLOW
+    dec_redir = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={
+            "command": "pwd && git rev-parse --show-toplevel 2>/dev/null && git log -20 --pretty=format:'%h %ad %an %s' --date=short"
+        },
+    ))
+    assert dec_redir.verdict == Verdict.ALLOW, f"Expected ALLOW, got {dec_redir}"
+
+    dec_2to1 = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={"command": "git status 2>&1 | head -n 20"},
+    ))
+    assert dec_2to1.verdict == Verdict.ALLOW
+
+    dec_git_c = engine.evaluate(PolicyRequest(
+        tool="run_command",
+        parameters={"command": "git -C . show b5b45a59 --stat && git -C . show b5b45a59 -- src/json.h | head -200"},
+    ))
+    assert dec_git_c.verdict == Verdict.ALLOW
+
+    # 7. Unsafe metacharacters (unallowed pipe target, real file redirection, substitution) -> ASK
     for unsafe_cmd in [
         "pwd && git log | grep foo",
         "pwd && git log > /tmp/out.txt",
+        "pwd && git log 2>/dev/null.evil",
+        "pwd && git log <<EOF",
         'git log && git status "$(id)"',
         "git log && git status `id`",
         "pwd && ",
@@ -1402,9 +1427,15 @@ def test_compound_command_subcommand_verification():
         dec_u = engine.evaluate(PolicyRequest(tool="run_command", parameters={"command": unsafe_cmd}))
         assert dec_u.verdict == Verdict.ASK, f"Expected ASK for '{unsafe_cmd}', got {dec_u}"
 
-    # 7. Unit-level split_compound_command checks
+    # 8. Unit-level split_compound_command checks
     assert split_compound_command("pwd && git log --oneline -8 && git remote -v") == [
         "pwd", "git log --oneline -8", "git remote -v"
+    ]
+    assert split_compound_command("pwd && git rev-parse --show-toplevel 2>/dev/null") == [
+        "pwd", "git rev-parse --show-toplevel"
+    ]
+    assert split_compound_command("git log >/dev/null && git status </dev/null") == [
+        "git log", "git status"
     ]
     assert split_compound_command("git log | head -n 5") == ["git log", "head -n 5"]
     assert split_compound_command("git log --format='%s; %an'") is None

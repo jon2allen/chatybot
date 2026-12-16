@@ -44,6 +44,9 @@ READ_TOOL_GROUP = frozenset({
 _SQ_RE = re.compile(r"'[^']*'")
 _DQ_RE = re.compile(r'"(?:[^"\\]|\\.)*"')
 _SUBST_RE = re.compile(r"\$\(|`")
+_BENIGN_REDIRECT_RE = re.compile(
+    r"(?:[12]?>>?\s*/dev/null|&>\s*/dev/null|2>&1|<\s*/dev/null)(?=$|[\s;|&])"
+)
 
 
 def strip_quoted(s: str) -> str:
@@ -125,6 +128,13 @@ def split_compound_command(cmd: str) -> list[str] | None:
             buf.append(cmd[i + 1])
             i += 2
             continue
+
+        # Strip benign /dev/null and 2>&1 redirects outside quotes (at token start)
+        if ch in ("1", "2", ">", "<", "&") and (i == 0 or cmd[i - 1] in (" ", "\t", ";", "&", "|")):
+            m_redir = _BENIGN_REDIRECT_RE.match(cmd, i)
+            if m_redir:
+                i = m_redir.end()
+                continue
 
         # Disallow unsafe shell metacharacters outside quotes
         if ch in (">", "<", "`", "\n", "\r", "(", ")"):

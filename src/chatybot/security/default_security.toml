@@ -101,6 +101,7 @@ dsl_rules = [
     "allow run command starting with 'git rev-parse'",
     "allow run command matching '^git\\s+remote(?:\\s+(?:-v|--verbose|show(?:\\s+\\S+)?|get-url\\s+\\S+))?\\s*$' because 'read-only git remote inspection is safe'",
     "allow run command starting with 'git ls-files'",
+    "allow run command matching '^git\\s+-C\\s+\\S+\\s+(?:status|diff|log|show|rev-parse|ls-files)\\b' because 'read-only git inspection with -C is safe'",
     "allow run command matching '^pwd\\s*$' because 'printing working directory is safe'",
     "allow run command matching '^(?:head|tail)(?:\\s+(?:-n\\s*\\d+|-\\d+))?\\s*$' because 'piping output through head or tail with line counts is safe'",
 
