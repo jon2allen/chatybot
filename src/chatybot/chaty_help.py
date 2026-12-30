@@ -614,6 +614,22 @@ class HelpSystem:
             see_also=["/script"]
         ))
         
+        # Config command
+        self.register_command(CommandHelp(
+            name="/config",
+            category="model",
+            short_desc="Edit or reload chat configuration",
+            usage="/config <edit|reload>",
+            long_desc="Manage chat_config.toml from the REPL. Supported subcommands:\n"
+                      "  edit   - Launch the interactive curses config editor (reloads model data on save)\n"
+                      "  reload - Reload chat_config.toml model data into RAM",
+            examples=[
+                "/config edit",
+                "/config reload"
+            ],
+            see_also=["/model", "/listmodels", "/profile"]
+        ))
+
         # Profile command
         self.register_command(CommandHelp(
             name="/profile",

@@ -236,6 +236,11 @@
         },
         "/decide": {
           "short_desc": "Evaluate content with a structured decision model (choice, score, noul)"
+        },
+        "/config": {
+          "short_desc": "Edit or reload chat configuration",
+          "usage": "/config <edit|reload>",
+          "long_desc": "Manage chat_config.toml from the REPL. Use edit to launch the interactive curses config editor (reloads model data on save) or reload to reload chat_config.toml into RAM."
         }
       }
     }
@@ -331,7 +336,9 @@
       "/skill": "/skill",
       "/clavedecache": "/cachekey",
       "/lote": "/batch",
-      "/listalotes": "/batchlist"
+      "/listalotes": "/batchlist",
+      "/configurar": "/config",
+      "/config": "/config"
     },
     "keywords": {
       "informacion": "info",
@@ -1007,6 +1014,11 @@
         "/skill": {
           "long_desc": "Las skills son instrucciones reutilizables almacenadas en una base de datos TinyDB dedicada. Cuando un prompt del usuario coincide con las frases de activación de una skill, el contenido de la skill se inyecta en el prompt del sistema para ese turno. Las skills con metadatos tool_config también pueden configurar el bucle agéntico de herramientas (activar/desactivar herramientas, auto-loop y max_turns).\n\nEl LLM también puede descubrir y cargar skills a demanda durante el bucle de herramientas mediante dos herramientas internas:\n  search_skills   Busca skills por palabra clave (nombre, descripción, etiquetas). Devuelve\n                  solo metadatos compactos, sin contenido de instrucciones.\n  call_skill      Carga las instrucciones completas de una skill por nombre. Aplica cualquier\n                  tool_config silenciosamente y devuelve un resumen de tool_state.\n                  La detección de ciclos y un límite de 5 delegaciones por bucle\n                  evitan el encadenamiento ilimitado de skills.\n\nSubcomandos:\n  list [enabled|all]       Enumera skills\n  show <nombre>            Muestra todos los detalles de la skill\n  create                   Lanza el asistente interactivo de creación\n  edit <nombre>            Edita la skill en $EDITOR (contenido, metadatos, tool_config)\n  delete <nombre>          Elimina una skill\n  enable <nombre>          Activa una skill (predeterminado para skills nuevas)\n  disable <nombre>         Desactiva una skill (permanece en la BD, no se activa)\n  search <consulta>        Busca por nombre, contenido, descripción, etiquetas\n  learn [nombre]           Aprende una skill a partir de los turnos de la sesión actual\n  apply <nombre>           Inyecta manualmente la skill en el próximo prompt\n  export <nombre> <archivo> Exporta al formato SKILL.md\n  import <archivo>         Importa desde un archivo SKILL.md\n  restore                  Restaura la configuración de herramientas anterior\n  on                       Activa el disparo automático para esta sesión\n  off                      Desactiva el disparo automático para esta sesión\n  debug [on|off]           Muestra información de depuración o alterna el registro de rastreo\n  exit                     Libera el bloqueo de skill activo",
           "short_desc": "Gestiona la base de datos de skills"
+        },
+        "/config": {
+          "short_desc": "Editar o recargar la configuración del chat",
+          "usage": "/config <edit|reload>",
+          "long_desc": "Administra chat_config.toml desde el REPL. Usa edit para abrir el editor interactivo (recarga los modelos al guardar) o reload para recargar chat_config.toml en RAM."
         }
       }
     }
@@ -1100,7 +1112,9 @@
       "/skill": "/skill",
       "/clecache": "/cachekey",
       "/lot": "/batch",
-      "/listelots": "/batchlist"
+      "/listelots": "/batchlist",
+      "/configurer": "/config",
+      "/config": "/config"
     },
     "keywords": {
       "informations": "info",
@@ -1778,6 +1792,11 @@
         "/skill": {
           "long_desc": "Les skills sont des instructions réutilisables stockées dans une base TinyDB dédiée. Quand un prompt utilisateur correspond aux phrases de déclenchement d'une skill, le contenu de la skill est injecté dans le prompt système pour ce tour. Les skills avec des métadonnées tool_config peuvent aussi configurer la boucle d'outils agentique (activer/désactiver des outils, auto-loop et max_turns).\n\nLe LLM peut aussi découvrir et charger des skills à la demande pendant la boucle d'outils via deux outils intégrés :\n  search_skills   Recherche des skills par mot-clé (nom, description, étiquettes). Renvoie\n                  uniquement des métadonnées compactes -- pas de contenu d'instructions.\n  call_skill      Charge les instructions complètes d'une skill par nom. Applique toute\n                  tool_config silencieusement et renvoie un résumé de tool_state.\n                  La détection de cycles et une limite de 5 délégations par boucle\n                  empêchent l'enchaînement illimité de skills.\n\nSous-commandes :\n  list [enabled|all]       Liste les skills\n  show <nom>                Affiche tous les détails de la skill\n  create                   Lance l'assistant interactif de création\n  edit <nom>                Édite la skill dans $EDITOR (contenu, métadonnées, tool_config)\n  delete <nom>              Supprime une skill\n  enable <nom>              Active une skill (par défaut pour les nouvelles skills)\n  disable <nom>             Désactive une skill (reste dans la BD, non déclenchée)\n  search <requête>          Recherche par nom, contenu, description, étiquettes\n  learn [nom]               Apprend une skill à partir des tours de la session actuelle\n  apply <nom>               Injecte manuellement la skill dans le prochain prompt\n  export <nom> <fichier>    Exporte au format SKILL.md\n  import <fichier>          Importe depuis un fichier SKILL.md\n  restore                  Restaure la configuration d'outils précédente\n  on                       Active le déclenchement automatique pour cette session\n  off                      Désactive le déclenchement automatique pour cette session\n  debug [on|off]           Affiche des infos de débogage ou bascule la journalisation de trace\n  exit                     Libère le verrou de skill actif",
           "short_desc": "Gère la base de données de skills"
+        },
+        "/config": {
+          "short_desc": "Modifier ou recharger la configuration du chat",
+          "usage": "/config <edit|reload>",
+          "long_desc": "Gère chat_config.toml depuis le REPL. Utilisez edit pour lancer l’éditeur interactif (recharge les modèles à l’enregistrement) ou reload pour recharger chat_config.toml en RAM."
         }
       }
     }
@@ -1845,7 +1864,7 @@
       "/文档源": "/documents",
       "/重排": "/rerank",
       "/决策": "/decide",
-      "/配置": "/profile",
+      "/配置": "/config",
       "/计算": "/calc",
       "/calc": "/calc",
       "/str_search": "/str_search",
@@ -1874,7 +1893,8 @@
       "/skill": "/skill",
       "/缓存键": "/cachekey",
       "/批量": "/batch",
-      "/批量列表": "/batchlist"
+      "/批量列表": "/batchlist",
+      "/config": "/config"
     },
     "keywords": {
       "信息": "info",
@@ -1926,7 +1946,7 @@
       "启用": "enable",
       "禁用": "disable",
       "自动": "auto",
-      "循环": "loop",
+      "循环": "foreach",
       "状态": "status",
       "使用": "use",
       "编辑": "edit",
@@ -1944,7 +1964,6 @@
       "中断": "break",
       "跳出": "break",
       "局部": "local",
-      "循环": "foreach",
       "结束循环": "endfor",
       "range": "range",
       "lines": "lines",
@@ -2548,6 +2567,11 @@
         "/skill": {
           "long_desc": "Skill 是存储在专用 TinyDB 数据库中的可复用指令。当用户 prompt 匹配某 skill 的触发短语时,该 skill 的内容会被注入该轮的系统 prompt。带有 tool_config 元数据的 skill 还可以配置 agentic 工具循环(启用/禁用工具、auto-loop 和 max_turns)。\n\nLLM 还可以在工具循环期间通过两个进程内工具按需发现和加载 skill:\n  search_skills   按关键词(名称、描述、标签)搜索 skill。仅返回\n                  紧凑元数据--不含指令内容。\n  call_skill      按名称加载 skill 的完整指令。静默应用任何\n                  tool_config 并返回 tool_state 摘要。\n                  环路检测和每次循环最多 5 次委派的上限\n                  防止无界的 skill 链式调用。\n\n子命令:\n  list [enabled|all]       列出 skill\n  show <名称>              显示 skill 的完整详情\n  create                   启动交互式创建向导\n  edit <名称>              在 $EDITOR 中编辑 skill(内容、元数据、tool_config)\n  delete <名称>            删除 skill\n  enable <名称>            启用 skill(新 skill 的默认状态)\n  disable <名称>           禁用 skill(保留在数据库中,但不触发)\n  search <查询>            按名称、内容、描述、标签搜索\n  learn [名称]             从当前会话轮次学习一个 skill\n  apply <名称>             手动将 skill 注入下一个 prompt\n  export <名称> <文件>     导出为 SKILL.md 格式\n  import <文件>            从 SKILL.md 文件导入\n  restore                  恢复之前的工具配置\n  on                       为本次会话启用自动触发\n  off                      为本次会话禁用自动触发\n  debug [on|off]           显示调试信息或切换 trace 日志\n  exit                     释放活动 skill 锁",
           "short_desc": "管理 skill 数据库"
+        },
+        "/config": {
+          "short_desc": "编辑或重新加载聊天配置",
+          "usage": "/config <edit|reload>",
+          "long_desc": "在 REPL 中管理 chat_config.toml。使用 edit 启动交互式配置编辑器（保存后自动重载模型数据），或使用 reload 直接重载到内存。"
         }
       }
     }
@@ -2641,7 +2665,9 @@
       "/skill": "/skill",
       "/chiavecache": "/cachekey",
       "/lotto": "/batch",
-      "/listalotti": "/batchlist"
+      "/listalotti": "/batchlist",
+      "/configura": "/config",
+      "/config": "/config"
     },
     "keywords": {
       "informazioni": "info",
@@ -3311,6 +3337,11 @@
         "/skill": {
           "long_desc": "Le skill sono istruzioni riutilizzabili memorizzate in un database TinyDB dedicato. Quando un prompt dell'utente corrisponde alle frasi di attivazione di una skill, il contenuto della skill viene iniettato nel prompt di sistema per quel turno. Le skill con metadati tool_config possono anche configurare il loop di strumenti agentico (abilitare/disabilitare strumenti, auto-loop e max_turns).\n\nL'LLM può anche scoprire e caricare skill on-demand durante il loop di strumenti tramite due strumenti in-processo:\n  search_skills   Cerca skill per parola chiave (nome, descrizione, tag). Restituisce\n                  solo metadati compatti -- nessun contenuto di istruzioni.\n  call_skill      Carica le istruzioni complete di una skill per nome. Applica\n                  silenziosamente qualsiasi tool_config e restituisce un riepilogo tool_state.\n                  Il rilevamento di cicli e un limite di 5 delegazioni per loop\n                  impediscono il concatenamento illimitato di skill.\n\nSottocomandi:\n  list [enabled|all]       Elenca le skill\n  show <nome>              Mostra tutti i dettagli della skill\n  create                   Avvia la procedura guidata interattiva di creazione\n  edit <nome>              Modifica la skill in $EDITOR (contenuto, metadati, tool_config)\n  delete <nome>            Elimina una skill\n  enable <nome>            Abilita una skill (predefinito per le nuove skill)\n  disable <nome>           Disabilita una skill (resta nel DB, non attivata)\n  search <query>           Cerca per nome, contenuto, descrizione, tag\n  learn [nome]             Impara una skill dai turni della sessione corrente\n  apply <nome>             Inietta manualmente la skill nel prossimo prompt\n  export <nome> <file>     Esporta in formato SKILL.md\n  import <file>            Importa da un file SKILL.md\n  restore                  Ripristina la configurazione strumenti precedente\n  on                       Abilita l'attivazione automatica per questa sessione\n  off                      Disabilita l'attivazione automatica per questa sessione\n  debug [on|off]           Mostra informazioni di debug o attiva/disattiva il logging di trace\n  exit                     Rilascia il lock della skill attiva",
           "short_desc": "Gestisce il database delle skill"
+        },
+        "/config": {
+          "short_desc": "Modifica o ricarica la configurazione della chat",
+          "usage": "/config <edit|reload>",
+          "long_desc": "Gestisce chat_config.toml dal REPL. Usa edit per avviare l’editor interattivo (ricarica i modelli al salvataggio) o reload per ricaricare chat_config.toml in RAM."
         }
       }
     }
@@ -3405,7 +3436,9 @@
       "/skill": "/skill",
       "/مفتاح-الكاش": "/cachekey",
       "/دفعة": "/batch",
-      "/قائمة_الدفعات": "/batchlist"
+      "/قائمة_الدفعات": "/batchlist",
+      "/إعدادات": "/config",
+      "/config": "/config"
     },
     "keywords": {
       "معلومات": "info",
@@ -4084,6 +4117,11 @@
         "/skill": {
           "long_desc": "الـ skills تعليمات قابلة لإعادة الاستخدام مخزنة في قاعدة بيانات TinyDB مخصصة. عندما يطابق مطلب مستخدم عبارات تفعيل skill، يُحقن محتوى الـ skill في مطلب النظام لذلك الدور. يمكن للـ skills ذات البيانات الوصفية tool_config أيضًا ضبط حلقة أدوات الوكيل (تفعيل/تعطيل الأدوات وauto-loop وmax_turns).\n\nيمكن لـ LLM أيضًا اكتشاف الـ skills وتحميلها عند الطلب أثناء حلقة الأدوات عبر أداتين داخليتين:\n  search_skills   البحث في الـ skills بكلمة مفتاحية (الاسم، الوصف، الوسوم). يعيد\n                  بيانات وصفية مضغوطة فقط - بلا محتوى تعليمات.\n  call_skill      تحميل تعليمات skill كاملة بالاسم. يطبق أي\n                  tool_config بصمت ويعيد ملخص tool_state.\n                  يمنع كشف الحلقات وحد 5 تفويضات لكل حلقة\n                  التسلسل غير المحدود للـ skills.\n\nالأوامر الفرعية:\n  list [enabled|all]       إدراج الـ skills\n  show <اسم>              عرض كل تفاصيل الـ skill\n  create                   تشغيل معالج الإنشاء التفاعلي\n  edit <اسم>              تحرير الـ skill في $EDITOR‏ (المحتوى، البيانات الوصفية، tool_config)\n  delete <اسم>            حذف skill\n  enable <اسم>            تفعيل skill (الافتراضي للـ skills الجديدة)\n  disable <اسم>           تعطيل skill (تبقى في القاعدة ولا تُفعّل)\n  search <استعلام>        البحث بالاسم أو المحتوى أو الوصف أو الوسوم\n  learn [اسم]             تعلم skill من أدوار الجلسة الحالية\n  apply <اسم>             حقن الـ skill يدويًا في المطلب التالي\n  export <اسم> <ملف>      التصدير بصيغة SKILL.md\n  import <ملف>            الاستيراد من ملف SKILL.md\n  restore                  استعادة ضبط الأدوات السابق\n  on                       تفعيل التفعيل التلقائي لهذه الجلسة\n  off                      تعطيل التفعيل التلقائي لهذه الجلسة\n  debug [on|off]           عرض معلومات التصحيح أو تبديل تسجيل التتبع\n  exit                     تحرير قفل الـ skill النشط",
           "short_desc": "إدارة قاعدة بيانات الـ skills"
+        },
+        "/config": {
+          "short_desc": "تعديل أو إعادة تحميل إعدادات الدردشة",
+          "usage": "/config <edit|reload>",
+          "long_desc": "إدارة chat_config.toml من داخل REPL. استخدم edit لفتح محرر الإعدادات التفاعلي (يعيد تحميل بيانات النماذج عند الحفظ) أو reload لإعادة التحميل في الذاكرة."
         }
       }
     }

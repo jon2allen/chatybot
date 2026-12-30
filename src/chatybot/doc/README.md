@@ -1348,10 +1348,11 @@ The configuration system uses Pydantic v2 models to validate and manage:
 - **Vendor Presets**: Pre-defined configurations for popular providers (Mistral, Google, OpenAI, OpenRouter, NVIDIA, PublicAI, Bytez, Ollama, Llama.cpp, Jina)
 
 ### **Using the Config TUI**
-Launch the interactive configuration manager:
+Launch the interactive configuration manager from the CLI or inside the REPL:
 ```bash
 chatybot --config-edit
 ```
+Inside the REPL, use `/config edit` (which automatically reloads updated model data into RAM on save) or `/config reload` to reload `chat_config.toml` directly.
 
 The TUI provides:
 - **Model Browser**: Navigate and filter through configured models

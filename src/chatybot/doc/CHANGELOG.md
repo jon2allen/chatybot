@@ -2,6 +2,13 @@
 
 All notable changes, release milestones, and version history for **Chatybot** are documented in this file.
 
+December 29th, 2026
+------------------
+- **In-REPL Config Editor & Hot Reload (`/config edit`, `/config reload`)**:
+  - Added `/config edit` and `/config reload` in `src/chatybot/commands/models.py` to launch `config_tui` directly from the REPL and reload `chat_config.toml` into RAM when modified.
+  - Added `ChatybotApp.reload_config()` in `src/chatybot/chatybot_app.py` to re-read model definitions, preserve `active_model_alias` when still present, close/clear cached `_openai_clients`, and refresh `mcp_manager.config` and `context_limiter`.
+  - Registered `/config` in `PatternMatcher`, `chaty_help.py`, `translations.json` (all 6 locales), `doc/README.md`, and `test/test_config_command.py`.
+
 December 4th, 2026 (v0.9.3)
 ---------------------------
 - **First-Run Setup Wizard (`--setup` / `chatybot-setup`)**:

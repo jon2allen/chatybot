@@ -125,7 +125,7 @@ class ChatybotApp:
                 "run", "run_safe", "run_unsafe", "tool", "proc", "defproc", "endproc", "local", "foreach", "endfor", "break",
                 "session", "replay", "context", "ctx", "context_limit", "auto_truncate", "env", "chatdsl", "docs", "doc",
                 "skill", "cachekey",
-                "batch", "batchlist",
+                "batch", "batchlist", "config",
                 "ask", "decide", "str_search", "continue"
             ]
         )
@@ -8164,6 +8164,41 @@ class ChatybotApp:
                 if isinstance(e, StopIteration):
                     raise
                 print(f"Error: {e!s}")
+
+    async def reload_config(self) -> None:
+        """Reload chat_config.toml into RAM and reset cached clients/limits."""
+        prev_active = getattr(self.config_manager, "active_model_alias", None)
+        self.config_manager.load_config()
+
+        models = self.config_manager.config.get("models", {})
+        if prev_active and prev_active in models:
+            self.config_manager.active_model_alias = prev_active
+
+        if hasattr(self, "_openai_clients") and self._openai_clients:
+            for client in list(self._openai_clients.values()):
+                try:
+                    await client.close()
+                except Exception:
+                    pass
+            self._openai_clients.clear()
+
+        if hasattr(self, "mcp_manager") and self.mcp_manager is not None:
+            self.mcp_manager.config = self.config_manager.config
+
+        if hasattr(self, "context_limiter"):
+            self.context_limiter.set_auto_truncate(
+                getattr(self.config_manager, "auto_truncate", False),
+                getattr(self.config_manager, "auto_truncate_pct", 100.0),
+            )
+            if not self.context_limiter._user_set_limit:
+                active_model = self.config_manager.active_model_alias
+                if active_model:
+                    try:
+                        m_cfg = self.config_manager.get_model_config(active_model)
+                        if m_cfg and m_cfg.get("context_limit"):
+                            self.context_limiter.set_limit(m_cfg.get("context_limit"), from_user=False)
+                    except Exception:
+                        pass
 
     async def shutdown(self) -> None:
         """Gracefully close all background resources, MCP servers, and HTTP client sessions."""

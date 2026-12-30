@@ -769,3 +769,55 @@ async def cmd_stream(ctx: CommandContext, parts: list, command: str) -> CommandR
 async def cmd_listmodels(ctx: CommandContext, parts: list, command: str) -> CommandResult:
     ctx.app.config_manager.list_models()
     return CommandResult.ok()
+
+
+@command("/config", help="Edit or reload chat configuration", args="<edit|reload>", category="models")
+async def cmd_config(ctx: CommandContext, parts: list, command: str) -> CommandResult:
+    """Launch the interactive config TUI or reload model configuration into RAM."""
+    import os
+
+    app = ctx.app
+    subcmd = parts[1].lower() if len(parts) > 1 else ""
+
+    if subcmd == "edit":
+        import sys
+        if getattr(app, "script_context", False) or not (sys.stdin.isatty() and sys.stdout.isatty()):
+            print("Error: '/config edit' requires an interactive REPL terminal and cannot be run in a ChatDSL script or non-interactive session.")
+            return CommandResult.ok()
+
+        from chatybot.config_tui import main as tui_main
+
+        config_path = getattr(app.config_manager, "config_path", None)
+        resolved_path = os.path.expanduser(config_path or "~/.config/chatybot/chat_config.toml")
+        mtime_before = os.path.getmtime(resolved_path) if os.path.exists(resolved_path) else None
+
+        rc = tui_main(config_path=config_path)
+        if rc != 0:
+            print(f"[config] Config editor exited with code {rc}.")
+            return CommandResult.ok()
+
+        mtime_after = os.path.getmtime(resolved_path) if os.path.exists(resolved_path) else None
+        if mtime_after is not None and mtime_after != mtime_before:
+            try:
+                await app.reload_config()
+                models_count = len(app.config_manager.config.get("models", {}))
+                active = app.config_manager.active_model_alias
+                print(f"[config] Configuration updated; reloaded {models_count} models (active: {active}).")
+            except Exception as e:
+                print(f"[config] Error reloading configuration: {e}")
+        else:
+            print("[config] No configuration changes saved.")
+        return CommandResult.ok()
+
+    if subcmd == "reload":
+        try:
+            await app.reload_config()
+            models_count = len(app.config_manager.config.get("models", {}))
+            active = app.config_manager.active_model_alias
+            print(f"[config] Reloaded {models_count} models into RAM (active: {active}).")
+        except Exception as e:
+            print(f"[config] Error reloading configuration: {e}")
+        return CommandResult.ok()
+
+    print("Usage: /config <edit|reload>")
+    return CommandResult.ok()

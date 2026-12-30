@@ -1,0 +1,8 @@
+# test_config_guard.chatdsl
+# Tests that /config edit is blocked in ChatDSL scripts while /config reload is allowed,
+# then queries mistral_1 to translate a Tang poem.
+
+/model mistral_1
+/config edit
+/config reload
+Translate the Tang poem "静夜思" (Quiet Night Thought) by Li Bai (李白) into English, and briefly explain its imagery.
