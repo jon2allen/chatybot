@@ -360,16 +360,28 @@ async def test_cmd_docs_search(capsys):
 
 
 def test_readme_doc_sync():
-    """Verify src/chatybot/doc/README.md is byte-for-byte in sync with repo root README.md."""
+    """Verify all three README.md copies are byte-for-byte identical.
+
+    Root README.md is the reference. doc/README.md (dev-checkout fallback
+    served by the /docs help system) and src/chatybot/doc/README.md (bundled
+    package data served by /docs in installed installs) must match it exactly.
+    Compared with read_bytes() so line-ending differences cannot slip through.
+    """
     from pathlib import Path
-    root_readme = Path(__file__).resolve().parent.parent / "README.md"
-    doc_readme = Path(__file__).resolve().parent.parent / "src" / "chatybot" / "doc" / "README.md"
-    
-    assert doc_readme.exists(), "src/chatybot/doc/README.md is missing!"
+    repo_root = Path(__file__).resolve().parent.parent
+    root_readme = repo_root / "README.md"
+    copies = {
+        "doc/README.md": repo_root / "doc" / "README.md",
+        "src/chatybot/doc/README.md": repo_root / "src" / "chatybot" / "doc" / "README.md",
+    }
     assert root_readme.exists(), "Root README.md is missing!"
-    assert doc_readme.read_text(encoding="utf-8") == root_readme.read_text(encoding="utf-8"), (
-        "src/chatybot/doc/README.md is out of sync with root README.md! Run: cp README.md src/chatybot/doc/README.md"
-    )
+    root_bytes = root_readme.read_bytes()
+    for name, path in copies.items():
+        assert path.exists(), f"{name} is missing!"
+        assert path.read_bytes() == root_bytes, (
+            f"{name} is out of sync with root README.md! "
+            "Run: cp README.md doc/README.md && cp README.md src/chatybot/doc/README.md"
+        )
 
 
 @pytest.mark.anyio
