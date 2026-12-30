@@ -30,6 +30,7 @@ def isolated_home(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
     # Jev's redaction scanner caches known secrets from the environment; rebuild per test.
     monkeypatch.setattr("chatybot.security.jev._SCANNER", None)
     return home

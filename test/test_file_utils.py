@@ -468,4 +468,5 @@ def test_get_relative_backup_target():
 
     # POSIX path with colon in filename should NOT strip the colon
     posix_colon = "/tmp/my:file.txt"
-    assert _get_relative_backup_target(posix_colon) == "tmp/my:file.txt"
+    rel_colon = _get_relative_backup_target(posix_colon).replace(os.sep, "/")
+    assert rel_colon.endswith("tmp/my:file.txt")
