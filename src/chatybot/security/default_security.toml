@@ -59,7 +59,7 @@ dsl_rules = [
     "do not read file with api_key in it",
     "never read file with id_rsa in it",
     "never write file ending with .env",
-    "block write file with token in it",
+    "ask before write file with token in it",
     
     # --- Safe File Allow-Lists ---
     "allow read file ending with .md because 'documentation files are always safe'",
