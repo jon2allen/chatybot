@@ -215,3 +215,57 @@ async def test_unmigrated_command_still_works(capsys):
     assert result is True
     out = capsys.readouterr().out
     assert len(out) > 0  # help text printed
+
+
+# ---------------------------------------------------------------------------
+# ensure_commands_loaded: idempotency and failure recovery
+# ---------------------------------------------------------------------------
+
+def test_ensure_commands_loaded_is_idempotent():
+    from chatybot.commands import registry as registry_mod
+
+    first = registry_mod.ensure_commands_loaded()
+    before = set(first.names())
+    second = registry_mod.ensure_commands_loaded()
+    assert first is second
+    assert set(second.names()) == before
+
+
+def test_ensure_commands_loaded_recovers_from_import_failure(monkeypatch):
+    """A failed import must not latch the loader into its "loaded" state.
+
+    The flag is set before ``import chatybot.commands`` to break import
+    recursion. If that import raises, leaving the flag set would make every
+    later call report an empty registry as loaded, and every command would look
+    unknown for the life of the process.
+    """
+    import builtins
+
+    from chatybot.commands import registry as registry_mod
+
+    real_import = builtins.__import__
+    calls = {"n": 0}
+
+    def failing_import(name, *args, **kwargs):
+        if name == "chatybot.commands":
+            calls["n"] += 1
+            raise ImportError("boom")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(registry_mod, "_commands_loaded", False)
+    monkeypatch.setattr(registry_mod, "_escape_names_cache", None)
+    monkeypatch.setattr(builtins, "__import__", failing_import)
+
+    with pytest.raises(ImportError):
+        registry_mod.ensure_commands_loaded()
+    assert registry_mod._commands_loaded is False
+
+    # And a later call retries rather than silently returning an empty registry.
+    with pytest.raises(ImportError):
+        registry_mod.ensure_commands_loaded()
+    assert calls["n"] == 2
+
+    monkeypatch.undo()
+    monkeypatch.setattr(registry_mod, "_commands_loaded", False)
+    loaded = registry_mod.ensure_commands_loaded()
+    assert loaded.has("/echo")

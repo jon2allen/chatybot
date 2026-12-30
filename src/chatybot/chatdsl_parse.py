@@ -168,44 +168,32 @@ class Tokenizer:
         self.tokens.append(Token(TokenType.EOF, None, self.line, self.col, ""))
         return self.tokens
 
+class _DerivedCommandNames:
+    """Read-only class attribute exposing the derived escape-command allow-list.
+
+    Implemented as a descriptor rather than a plain ``set`` literal because the
+    allow-list has to be computed *after* the command modules are importable.
+    Building it at module-import time would freeze whichever handlers happened
+    to be registered at that moment, which is exactly how the previous literal
+    drifted away from the registry. Consumers keep using
+    ``TParser.VALID_ESCAPE_COMMANDS`` unchanged, and ``in`` works as before.
+
+    Returns the registry's cached frozenset directly: the parser reads this
+    twice per command line, and copying it per access was measurable waste.
+    """
+
+    def __get__(self, obj, objtype=None) -> frozenset[str]:
+        from chatybot.commands.registry import escape_command_names
+
+        return escape_command_names()
+
+
 class TParser:
-    VALID_ESCAPE_COMMANDS: ClassVar[set[str]] = {
-        "help", "prompt", "file", "showfile", "clearfile", "filebank",
-        "model", "listmodels", "logging", "save", "codeonly", "codeoff",
-        "system", "temp", "maxtokens", "max_tokens", "top_p", "top_k", "freq_penalty",
-        "pres_penalty", "reasoning", "effort", "reasoning_history", "seed", "stream", "script", "source", "quit", "exit",
-        "setdb", "dblist", "searchdb", "dblog", "dbprint", "loadvar",
-        "savevar", "setvar", "calc", "notemode", "mem", "dump", "trace", "thinking",
-        "filebank1", "filebank2", "filebank3", "filebank4", "filebank5",
-        "imagebank", "imagebank1", "imagebank2", "imagebank3", "imagebank4", "imagebank5",
-        # Phase 2: Image generation commands
-        "imagine", "imagesize", "imagequality", "saveimage", "imagedir",
-        "listimages", "showimage", "loadimage", "loadimage1", "loadimage2", "loadimage3", "loadimage4", "loadimage5",
-        "multiline", "echo", "thoughtstyle", "def",
-        # Semantic reranking commands
-        "documents", "rerank",
-        # Shell execution commands & Agentic tools
-        "run", "run_safe", "run_unsafe", "tool", "ask", "continue", "profile", "chatdsl",
-        # Procedures & Local Scoping
-        "proc", "defproc", "endproc", "local",
-        # Multiline Foreach Loop
-        "foreach", "endfor", "break",
-        # Macro commands
-        "reloadmacros", "listmacros", "macros",
-        # Internationalization & Language
-        "language", "lang",
-        # Context budgeting, replay & diagnostics
-        "context", "context_limit", "auto_truncate", "ctx", "session", "replay",
-        "env", "str_search", "debug", "config", "setup_keys", "migrate_sessions",
-        # Documentation viewer
-        "docs", "doc",
-        # Prompt caching controls
-        "cachekey",
-        # Skills & Decision engine
-        "skill", "decide",
-        # Batch API subsystem (asynchronous provider batch jobs)
-        "batch", "batchlist"
-    }
+    # Single source of truth: derived from the command registry plus the
+    # ChatDSL constructs listed in chatybot.commands.registry. Never re-add a
+    # name literal here -- test/test_command_help_parity.py fails if the derived
+    # set contains a name that nothing can dispatch.
+    VALID_ESCAPE_COMMANDS: ClassVar[frozenset[str]] = _DerivedCommandNames()
 
     def __init__(self, tokens: list[Token], verbose: bool = False):
         self.tokens = tokens

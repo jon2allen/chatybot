@@ -235,8 +235,19 @@ async def _cmd_maxtokens(ctx: CommandContext, parts: list, command: str) -> Comm
     return CommandResult.ok()
 
 
-registry.register("/maxtokens", _cmd_maxtokens, help="Set max output tokens", args="[<n>]", category="models")
-registry.register("/max_tokens", _cmd_maxtokens, help="Set max output tokens", args="[<n>]", category="models")
+# /max_tokens is the same command as /maxtokens, so it is an alias rather than a
+# second registration: chaty_help.py already documents it under "/maxtokens"
+# aliases and translations.json already maps /max_tokens -> /maxtokens in every
+# locale. Registering it twice made the registry claim a command that had no
+# help page of its own.
+registry.register(
+    "/maxtokens",
+    _cmd_maxtokens,
+    help="Set max output tokens",
+    args="[<n>]",
+    category="models",
+    aliases=["/max_tokens"],
+)
 
 
 def _resolve_var_or_val(app, raw_str: str) -> str:
@@ -254,7 +265,7 @@ def _resolve_var_or_val(app, raw_str: str) -> str:
     return raw_str.strip()
 
 
-@command("/context", help="Show context and token usage metrics, or set context limit", args="[<limit>|off|session|loop|buffers|all] [var]", category="models")
+@command("/context", help="Show context and token usage metrics, or set context limit", args="[<limit>|off|session|loop|buffers|all] [var]", category="models", aliases=["/ctx"])
 async def cmd_context(ctx: CommandContext, parts: list, command: str) -> CommandResult:
     app = ctx.app
     from chatybot.tools.context_utils import get_context_metrics
@@ -378,8 +389,6 @@ async def cmd_context(ctx: CommandContext, parts: list, command: str) -> Command
             print("  Context Limit:      Disabled (no limit configured)")
     print()
     return CommandResult.ok()
-
-registry.register("/ctx", cmd_context, help="Show context and token usage metrics, or set context limit", args="[<limit>|off|session|loop|buffers|all]", category="models")
 
 
 @command("/context_limit", help="Set or view the context token limit", args="[<tokens>|off]", category="models")

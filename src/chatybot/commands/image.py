@@ -315,22 +315,51 @@ async def cmd_showimage(ctx: CommandContext, parts: list, command: str) -> Comma
     return CommandResult.ok()
 
 
-@command("/loadimage", help="Load an image file into an image bank", args="<path> <imagebank1-5>", category="image")
+@command(
+    "/loadimage",
+    help="Load an image file into an image bank",
+    args="<path> <imagebank1-5> | /loadimage1-5 <path>",
+    category="image",
+    # Numbered shorthands were documented in chaty_help.py and matched by the
+    # prompt validator, but nothing dispatched them. Registering them here makes
+    # all three agree; the handler below resolves the bank from whichever
+    # spelling was used.
+    aliases=[f"/loadimage{i}" for i in range(1, 6)],
+)
 async def cmd_loadimage(ctx: CommandContext, parts: list, command: str) -> CommandResult:
     app = ctx.app
-    if len(parts) < 3:
-        print("Usage: /loadimage <path> <imagebank1-5>")
-        return CommandResult.ok()
 
-    file_path = parts[1]
-    bank_name = parts[2]
+    def _bank_from_shorthand() -> int | None:
+        """Bank number when the command was typed as /loadimage<N>."""
+        head = parts[0].lower()
+        if head.startswith("/loadimage") and head[10:].isdigit():
+            num = int(head[10:])
+            if 1 <= num <= 5:
+                return num
+        return None
 
-    # Extract bank number
-    if bank_name.startswith("imagebank") and bank_name[9:].isdigit():
-        bank_num = int(bank_name[9:])
+    shorthand_bank = _bank_from_shorthand()
+    if shorthand_bank is not None:
+        if len(parts) < 2:
+            print(f"Usage: /loadimage{shorthand_bank} <path>")
+            return CommandResult.ok()
+        file_path = parts[1]
+        bank_num = shorthand_bank
+        bank_name = f"imagebank{bank_num}"
     else:
-        print("Invalid imagebank. Use imagebank1 through imagebank5.")
-        return CommandResult.ok()
+        if len(parts) < 3:
+            print("Usage: /loadimage <path> <imagebank1-5>")
+            return CommandResult.ok()
+
+        file_path = parts[1]
+        bank_name = parts[2]
+
+        # Extract bank number
+        if bank_name.startswith("imagebank") and bank_name[9:].isdigit():
+            bank_num = int(bank_name[9:])
+        else:
+            print("Invalid imagebank. Use imagebank1 through imagebank5.")
+            return CommandResult.ok()
 
     try:
         mime_type, base64_data = app.image_manager.load_image_data(file_path)

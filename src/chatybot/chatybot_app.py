@@ -62,7 +62,7 @@ from .buffer_manager import BufferManager
 from .chaty_help import get_help_system
 from .commands import registry as _command_registry
 from .commands.context import CommandContext
-from .commands.registry import CommandAction, CommandResult
+from .commands.registry import CommandAction, CommandResult, escape_command_names
 from .config_manager import ConfigManager
 from .config_model import compute_hit_pct, detect_provider
 from .tool_args import unwrap_tool_args
@@ -109,26 +109,10 @@ class ChatybotApp:
         self.image_generator = ImageGenerator()
         self.image_manager = ImageManager()
         self.help_system = get_help_system()
-        self.matcher = PatternMatcher(
-            words=[
-                "help", "prompt", "file", "showfile", "clearfile",
-                "filebank", "filebank1", "filebank2", "filebank3", "filebank4", "filebank5",
-                "imagebank", "imagebank1", "imagebank2", "imagebank3", "imagebank4", "imagebank5",
-                "loadimage", "loadimage1", "loadimage2", "loadimage3", "loadimage4", "loadimage5",
-                "listimages", "showimage", "imagedir", "imagine", "saveimage", "imagesize", "imagequality",
-                "model", "listmodels", "logging", "save", "codeonly", "codeoff", "multiline",
-                "system", "temp", "maxtokens", "max_tokens", "top_p", "top_k", "freq_penalty", "pres_penalty",
-                "reasoning", "effort", "thinking", "thoughtstyle", "reasoning_history", "seed", "echo", "def",
-                "reloadmacros", "listmacros", "calc", "stream", "script", "source", "profile", "quit", "exit",
-                "setdb", "dblist", "searchdb", "dblog", "dbprint", "documents", "rerank",
-                "loadvar", "savevar", "setvar", "notemode", "mem", "dump", "trace", "debug",
-                "run", "run_safe", "run_unsafe", "tool", "proc", "defproc", "endproc", "local", "foreach", "endfor", "break",
-                "session", "replay", "context", "ctx", "context_limit", "auto_truncate", "env", "chatdsl", "docs", "doc",
-                "skill", "cachekey",
-                "batch", "batchlist", "config",
-                "ask", "decide", "str_search", "continue"
-            ]
-        )
+        # Derived from the command registry instead of a hand-maintained word
+        # list. PatternMatcher compiles the alternation longest-name-first, so
+        # the set can be handed over as-is.
+        self.matcher = PatternMatcher(words=escape_command_names())
 
         # Procedure processing system
         self.procedures: dict[str, dict[str, Any]] = {}

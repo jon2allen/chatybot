@@ -23,6 +23,14 @@ FLOW_CONTROL_KEYWORDS = frozenset({
     "set", "local", "wait", "break",
 })
 
+# Help pages that intentionally describe something other than a registry
+# command, so test_command_help_parity does not report them as orphans:
+#   control-flow -- the ChatDSL construct overview that '/help if' routes to
+#   !            -- the history-search prefix, a REPL affordance not a command
+#   foreach, local, defproc -- constructs that earned their own detailed page
+# Every other page must correspond to a registered command or alias.
+HELP_PROSE_NAMES = frozenset({FLOW_CONTROL_TOPIC, "!", "foreach", "local", "defproc"})
+
 
 @dataclass
 class CommandHelp:
@@ -206,9 +214,9 @@ class HelpSystem:
             name="/loadimage",
             category="image",
             short_desc="Load an image into an image bank",
-            usage="/loadimage <1-5> <file>",
-            long_desc="Load an image file into one of the 5 available image banks for vision model prompting.",
-            examples=["/loadimage 1 photo.png", "/loadimage 2 diagram.jpg"],
+            usage="/loadimage <path> <imagebank1-5> | /loadimage1-5 <path>",
+            long_desc="Load an image file into one of the 5 available image banks for vision model prompting. The numbered shorthands (/loadimage1 ... /loadimage5) select the bank directly.",
+            examples=["/loadimage photo.png imagebank1", "/loadimage2 diagram.jpg"],
             aliases=["/loadimage1", "/loadimage2", "/loadimage3", "/loadimage4", "/loadimage5"]
         ))
         
@@ -822,7 +830,8 @@ class HelpSystem:
             short_desc="Exit the program",
             usage="/quit",
             long_desc="Exit ChatyBot.",
-            examples=["/quit"]
+            examples=["/quit", "/exit"],
+            aliases=["/exit"]
         ))
         
         # Documentation command

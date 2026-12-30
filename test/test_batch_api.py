@@ -654,10 +654,13 @@ class TestBatchLocalization:
 
 class TestBatchVerbLint:
     def test_batch_words_registered(self):
-        import chatybot.chatybot_app as app_mod
-        src = open(app_mod.__file__, encoding="utf-8").read()
-        # PatternMatcher words list includes batch and batchlist
-        assert '"batch", "batchlist"' in src
+        # The PatternMatcher word list is derived from the command registry, so
+        # assert on the derived set rather than grepping chatybot_app.py source.
+        from chatybot.commands.registry import escape_command_names
+
+        words = escape_command_names()
+        assert "batch" in words
+        assert "batchlist" in words
 
     def test_pattern_matches_batch_verbs(self):
         from chatybot.pattern import PatternMatcher

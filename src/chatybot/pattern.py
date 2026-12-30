@@ -20,13 +20,29 @@ class PatternMatcher:
         self.pattern = self._compile_pattern()
 
     def _compile_pattern(self):
-        """Compile the regex pattern from the current words and multi-endings."""
-        # Escape and join simple words
-        escaped_words = [re.escape(word) for word in self.words]
+        """Compile the regex pattern from the current words and multi-endings.
+
+        Names are alternated longest-first. ``\\b(...)\\b`` already prevents a
+        prefix name from matching inside a longer one ('context' cannot match
+        'context_limit' because '_' is a word character and kills the boundary),
+        so this is not a correctness fix -- but alternation order decides which
+        branch the engine tries first, and ``self.words`` is a set whose
+        iteration order varies between runs. Sorting here keeps the compiled
+        pattern stable and makes the longest-match-first intent explicit at the
+        place that builds the regex, instead of relying on caller order that
+        ``set(words)`` discards.
+        """
+        # Escape and join simple words, longest first
+        escaped_words = [
+            re.escape(word)
+            for word in sorted(self.words, key=lambda w: (-len(w), w))
+        ]
 
         # Handle multi-endings (e.g., "run(ning|s)?")
         multi_patterns = []
-        for word, endings in self.multi_endings.items():
+        for word, endings in sorted(
+            self.multi_endings.items(), key=lambda item: (-len(item[0]), item[0])
+        ):
             escaped_word = re.escape(word)
             endings_pattern = "|".join(endings)
             multi_patterns.append(f"{escaped_word}({endings_pattern})?")
