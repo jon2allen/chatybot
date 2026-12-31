@@ -486,6 +486,13 @@ class BuiltinPolicyEngine(BasePolicyEngine):
             r for r in self.ask_dsl_rules if r.matches(request, shell_aware=True)
         ]
         if matched_ask_rules:
+            # Prefer specific rules (e.g. '$(', '`', 'sudo') over generic '&&'/';'/'|' chaining rules
+            non_chain = [
+                r for r in matched_ask_rules
+                if not (r.operator == "contains" and r.value in ("&&", ";", "|"))
+            ]
+            dsl_rule = non_chain[0] if non_chain else matched_ask_rules[0]
+            reason = dsl_rule.reason or f"Matched security DSL rule: '{dsl_rule.raw_text}'"
             if (
                 tool == "run_command"
                 and all(r.operator == "contains" and r.value in ("&&", ";", "|") for r in matched_ask_rules)
@@ -510,9 +517,14 @@ class BuiltinPolicyEngine(BasePolicyEngine):
                         if self.debug:
                             print(f"[Security Debug] [SPECIAL ACCEPT] Compound command verified -> {decision.reason}")
                         return decision
-
-            dsl_rule = matched_ask_rules[0]
-            reason = dsl_rule.reason or f"Matched security DSL rule: '{dsl_rule.raw_text}'"
+                    blocked_subs = [
+                        sub for sub, d in zip(sub_cmds, sub_decisions) if d.verdict != Verdict.ALLOW
+                    ]
+                    if blocked_subs:
+                        preview = ", ".join(f"'{s}'" for s in blocked_subs[:3])
+                        if len(blocked_subs) > 3:
+                            preview += f" (+{len(blocked_subs) - 3} more)"
+                        reason = f"Chained sub-command {preview} requires confirmation ({reason})"
             prompt_details = PolicyPromptDetails(
                 title=f"Security Policy: {dsl_rule.action.value.upper()}",
                 message=f"Action matched rule: '{dsl_rule.raw_text}'",

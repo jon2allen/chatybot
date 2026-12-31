@@ -1370,12 +1370,13 @@ def test_compound_command_subcommand_verification():
     ))
     assert dec_semi.verdict == Verdict.ALLOW
 
-    # 3. Mixed ALLOW + unallowed command -> still ASK
+    # 3. Mixed ALLOW + unallowed command -> still ASK, surfacing the unallowed sub-command
     dec_ask = engine.evaluate(PolicyRequest(
         tool="run_command",
         parameters={"command": "git log --oneline -5 && curl https://example.com"},
     ))
     assert dec_ask.verdict == Verdict.ASK
+    assert "Chained sub-command 'curl https://example.com' requires confirmation" in dec_ask.reason
 
     # 4. Mixed ALLOW + DENY -> Tier 1 DENY on full command wins
     dec_deny = engine.evaluate(PolicyRequest(

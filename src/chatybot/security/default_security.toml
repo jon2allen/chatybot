@@ -84,8 +84,8 @@ dsl_rules = [
     "ask before run command with '&&' in it",
     "ask before run command with ';' in it",
     "ask before run command with '|' in it",
-    "ask before run command with '$(' in it",
-    "ask before run command with '`' in it",
+    "ask before run command with '$(' in it because 'command substitution may be a shell injection risk'",
+    "ask before run command with '`' in it because 'backtick command substitution may be a shell injection risk'",
     "ask before run command with '\\n' in it",
 
     # --- Git Mutation Safeguards (Tier 2 ASK overrides Tier 3 ALLOW) ---
@@ -107,10 +107,19 @@ dsl_rules = [
     "allow run command matching '^echo(?:\\s+(?:[\\w.,:;!?/+\\-=]+|\\x27[^\\x27]*\\x27|\\x22[^\\x22$`\\\\]*\\x22))*\\s*$' because 'plain echo without substitutions or redirects is safe'",
     "allow run command matching '^ls\\b' because 'directory listing is read-only'",
     "allow run command matching '^wc\\b' because 'counting lines/words/bytes is read-only'",
-    "allow run command matching '^crontab\\s+-l\\s*$' because 'listing crontab is read-only'",
+    "allow run command matching '^crontab\\s+-l(?:\\s+(?:[12]?>>?\\s*/dev/null|&>\\s*/dev/null|2>&1|<\\s*/dev/null))*\\s*$' because 'listing crontab is read-only'",
     "allow run command matching '^date\\b' because 'printing date is read-only'",
     "allow run command matching '^stat\\b' because 'reading file metadata is read-only'",
     "allow run command starting with 'log show' because 'reading macOS unified logs is read-only'",
+    "allow run command matching '^ps\\b' because 'listing running processes is read-only'",
+    "allow run command matching '^cat(?:\\s+-[nbetsvAET]+)*\\s*$' because 'piping through cat with display flags is safe'",
+
+    # --- Optional Power-User / Developer Scripting Allow-List (uncomment to enable) ---
+    # Note: Tier 0 protected paths (/etc, ~/.ssh, .env) and Tier 1 DENY rules (e.g. rm -rf,
+    # python -m chatybot) still block dangerous usage even when these are uncommented.
+    # "allow run command matching '^python(?:3(?:\\.\\d+)?)?\\b' because 'developer scripting with python'",
+    # "allow run command matching '^pytest\\b' because 'running test suites'",
+    # "allow run command matching '^awk\\b' because 'developer text processing with awk'",
 
     # --- Directory Deletion & Modification ---
     "deny delete file in /var",
