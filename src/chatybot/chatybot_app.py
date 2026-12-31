@@ -4336,7 +4336,7 @@ class ChatybotApp:
             (r'rm\s+--recursive\s+--force\b', "Recursive force delete"),
             
             # System directory writes
-            (r'>\s*(/dev/|/etc/|/usr/|/bin/|/sbin/|/lib/|/boot/|/var/|/opt/)', 
+            (r'>\s*(/dev/(?!null(?=$|[\s;|&]))|/etc/|/usr/|/bin/|/sbin/|/lib/|/boot/|/var/|/opt/)', 
              "Write to critical system directory"),
             
             # Shell features that could be exploited

@@ -307,7 +307,7 @@ def run_command(command: str, shell: bool = True) -> str:
         DANGEROUS_PATTERNS = [
             (r'rm\s+-r\b', "Recursive delete"),
             (r'rm\s+-rf\b', "Recursive force delete"),
-            (r'>\s*(/dev/|/etc/|/usr/|/bin/|/sbin/|/lib/|/boot/|/var/|/opt/)', "Write to critical system directory"),
+            (r'>\s*(/dev/(?!null(?=$|[\s;|&]))|/etc/|/usr/|/bin/|/sbin/|/lib/|/boot/|/var/|/opt/)', "Write to critical system directory"),
             (r'chmod\s+-R\b', "Recursive chmod"),
             (r'chown\s+-R\b', "Recursive chown"),
             (r'mkfs\b', "Filesystem creation"),
