@@ -2701,6 +2701,9 @@ class ChatybotApp:
                 )
                 think_t = int(out_tokens * ratio_think)
                 reg_t = out_tokens - think_t
+            elif out_tokens > 0:
+                think_t = 0
+                reg_t = out_tokens
             else:
                 think_t = think_tokens_estimate
                 reg_t = regular_tokens_estimate
